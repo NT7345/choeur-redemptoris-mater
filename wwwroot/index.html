@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#701a34" />
+    <meta name="description" content="Actualités, concerts et billets du Chœur des petits chanteurs Redemptoris Mater." />
+    <title>Chœur des petits chanteurs Redemptoris Mater</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="welcome-screen" id="welcome-screen" role="dialog" aria-modal="true" aria-label="Bienvenue" aria-hidden="true" hidden>
+      <div class="welcome-orbit welcome-orbit-one" aria-hidden="true"></div>
+      <div class="welcome-orbit welcome-orbit-two" aria-hidden="true"></div>
+      <div class="welcome-content">
+        <div class="welcome-mark" aria-hidden="true"><span>RM</span><i>♪</i></div>
+        <span class="welcome-kicker" id="welcome-kicker">Chœur des petits chanteurs</span>
+        <h1 id="welcome-title">Redemptoris Mater</h1>
+        <p id="welcome-message">La musique nous unit.</p>
+        <span class="welcome-flourish" aria-hidden="true"></span>
+        <button class="welcome-skip" id="welcome-skip" type="button">Entrer sur le site <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+    <header class="site-header">
+      <a class="brand" href="/" data-route="accueil" aria-label="Accueil" data-i18n-aria="home">
+        <img class="brand-logo" id="header-logo" alt="" hidden />
+        <span class="brand-mark" aria-hidden="true">RM</span>
+        <span class="brand-name">Redemptoris Mater<small data-i18n="choirSubtitle">Chœur des petits chanteurs</small></span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" aria-label="Ouvrir le menu" aria-expanded="false" data-i18n-aria="openMenu">☰</button>
+      <nav class="main-nav" id="main-nav" aria-label="Navigation principale" data-i18n-aria="mainNavigation">
+        <a href="#accueil" data-route="accueil" data-i18n="navHome">Accueil</a>
+        <a href="#apropos" data-route="apropos" data-i18n="navAbout">À propos</a>
+        <a href="#actualites" data-route="actualites" data-i18n="navNews">Actualités</a>
+        <a href="#evenements" data-route="evenements" data-i18n="navEvents">Événements</a>
+        <a href="#souvenirs" data-route="souvenirs" data-i18n="navMemories">Souvenirs</a>
+        <a href="#dons" data-route="dons" data-i18n="navDonate">Faire un don</a>
+        <label class="language-switch"><span data-i18n="languageLabel">Langue</span>
+          <select id="language-select" aria-label="Langue du site" data-i18n-aria="languageLabel">
+            <option value="fr">Français</option><option value="en">English</option>
+          </select>
+        </label>
+      </nav>
+    </header>
+
+    <main>
+      <section class="section choir-photo-section" id="home-choir-photos" data-page="accueil">
+        <div class="section-heading">
+          <div><div class="section-label"><span>✳</span> <span data-i18n="choirInPictures">Le chœur en images</span></div><h2 data-i18n="welcomePhotos">Bienvenue dans notre <em>univers.</em></h2></div>
+          <span class="section-aside" data-i18n="photoMoments">Quelques instants de vie et de musique</span>
+        </div>
+        <div class="choir-photo-grid home-photo-grid" id="home-choir-photo-list"></div>
+      </section>
+
+      <section class="hero" id="accueil" data-page="accueil">
+        <div class="hero-text">
+          <span class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="heroEyebrow">Une voix, un cœur, une famille</span></span>
+          <h1 data-i18n="heroTitle">Chanter ensemble,<br /><em>grandir en harmonie.</em></h1>
+          <p data-i18n="heroIntro">Bienvenue dans l’univers du Chœur des petits chanteurs Redemptoris Mater. Découvrez nos actualités et partagez avec nous la joie de la musique.</p>
+          <div class="hero-actions">
+            <a class="button button-gold" href="#evenements" data-route="evenements"><span data-i18n="discoverConcerts">Découvrir les concerts</span> <span aria-hidden="true">→</span></a>
+            <a class="text-link" href="#actualites" data-route="actualites"><span data-i18n="ourNews">Notre actualité</span> <span aria-hidden="true">↓</span></a>
+          </div>
+          <div class="hero-note"><span class="note-icon">♫</span><span data-i18n="heroNote">Des voix qui rassemblent,<br /><strong>des souvenirs qui restent.</strong></span></div>
+        </div>
+        <div class="hero-art" aria-label="Illustration de notes de musique">
+          <div class="art-sun"></div><div class="art-ring art-ring-one"></div><div class="art-ring art-ring-two"></div>
+          <span class="art-note art-note-one">♪</span><span class="art-note art-note-two">♫</span><span class="art-star">✳</span>
+          <div class="art-caption"><span data-i18n="whoSings">Qui bene cantat</span><strong data-i18n="praysTwice">Bis orat</strong></div>
+          <span class="art-bottom-label">Redemptoris mater · CHŒUR</span>
+        </div>
+        <div class="hero-footer"><span data-i18n="location">Goma, République Démocratique du Congo</span><span data-i18n="listenShare">Écouter · Partager · S’émerveiller</span><span data-i18n="scrollDiscover">Scroll pour découvrir ↓</span></div>
+      </section>
+
+      <section class="section intro-section" id="apropos" data-page="apropos">
+        <div class="section-label"><span>01</span> <span data-i18n="ourChoir">Notre chœur</span></div>
+        <div class="intro-content">
+          <h2 data-i18n="musicLanguage">La musique est<br />notre <em>langue commune,</em></h2><h2 data-i18n="christKing">et le christ <br /> est notre <em>modéle.</em></h2>
+          <p data-i18n="choirIntro">Des enfants, des familles et une passion partagée : le chant nous réunit, nous fait grandir et nous rapproche du Christ. Ici, chaque voix compte pour la gloire de Dieuet chaque prestation devient une belle occasion de se retrouver et le louer.</p>
+          <a class="underlined-link" href="#actualites" data-route="actualites"><span data-i18n="followJourney">Suivre notre aventure</span> <span>↗</span></a>
+        </div>
+      </section>
+
+      <section class="section about-details" data-page="apropos">
+        <div class="section-label"><span data-i18n="ourStory">Notre histoire</span></div>
+        <article class="about-copy">
+          <h2 data-i18n="choirFamily">Un chœur, une famille,<br /><em>une même passion.</em></h2>
+          <p data-i18n="choirStory">Le Chœur des petits chanteurs Redemptoris Mater oeuvrant à la paroisse Bienheureuse Anuarite, rassemble les voix des jeunes de tous les âges autour du chant, de la foi et du partage. Répétitions, rencontres, messes et concerts font vivre cette belle aventure collective. Au delà de nos chants, nous sommes une famille qui se soutient et s'inspire mutuellement dans cette aventure artistique et spirituelle. Créée depuis 2010, le choeur totalise aujourd'hui 16 années d'existence et a connu des hauts et des bas mais a survecu grâce à Dieu et à l'amour du choeur qui nous unit. Le choeur compte aujourd'hui plus de 200 chantres et exerce son ministère comme il le faut.</p>
+        </article>
+      </section>
+
+      <section class="section about-photos" data-page="apropos">
+        <div class="section-heading">
+          <div><div class="section-label"><span>✳</span> <span data-i18n="galleryOurChoir">La vie de notre chœur</span></div><h2 data-i18n="aboutPhotosTitle">Des visages, des voix,<br /><em>des souvenirs.</em></h2></div>
+          <span class="section-aside" data-i18n="photoMoments">Quelques instants de vie et de musique</span>
+        </div>
+        <div class="choir-photo-grid about-photo-grid" id="about-choir-photo-list"></div>
+      </section>
+
+      <section class="section news-section" id="actualites" data-page="actualites">
+        <div class="section-heading">
+          <div><div class="section-label"><span>02</span> <span data-i18n="choirJournal">Le journal du chœur</span></div><h2 data-i18n="latestNews">Les dernières <em>nouvelles</em></h2></div>
+          <span class="section-aside" data-i18n="dailyLife">La vie du chœur, au fil des jours</span>
+        </div>
+        <div class="news-grid" id="news-list"><div class="loading-card" data-i18n="loadingNews">Chargement des actualités…</div></div>
+      </section>
+
+      <section class="section news-detail-page" id="news-detail" data-page="news-detail">
+        <div id="news-detail-content"><p class="empty-state" data-i18n="loadingArticle">Chargement de l’actualité…</p></div>
+      </section>
+
+      <section class="concert-section" id="evenements" data-page="evenements">
+        <div class="concert-heading">
+          <div><div class="section-label section-label-light"><span>03</span> <span data-i18n="saveTheDate">À vos agendas</span></div><h2 data-i18n="momentsTogether">Des moments à<br /><em>vivre ensemble.</em></h2></div>
+          <p><span data-i18n="concertsIntro">Retrouvez-nous en concert et réservez vos places en quelques clics.</span><span class="currency-note" id="currency-rate-note"></span></p>
+        </div>
+        <div id="events-list" class="events-list"><div class="loading-card loading-dark" data-i18n="loadingEvents">Chargement des concerts…</div></div>
+      </section>
+
+      <section class="section event-detail-page" id="event-detail" data-page="event-detail">
+        <div id="event-detail-content"><p class="empty-state" data-i18n="loadingEvent">Chargement de l’événement…</p></div>
+      </section>
+
+      <section class="section gallery-section" id="souvenirs" data-page="souvenirs">
+        <div class="section-label"><span>04</span> <span data-i18n="afterTheMusic">Après le dernier accord</span></div>
+        <div class="gallery-content">
+          <div><h2 data-i18n="memoriesTitle">Les beaux moments<br />se <em>partagent.</em></h2><p data-i18n="memoriesIntro">Nos concerts sont aussi de précieux souvenirs. Retrouvez les albums photo partagés après chaque événement.</p></div>
+          <div id="gallery-list" class="gallery-list"><p class="gallery-empty" data-i18n="noAlbums">Les souvenirs s’afficheront ici dès qu’ils seront disponibles.</p></div>
+        </div>
+      </section>
+
+      <section class="section donations-page" id="dons" data-page="dons">
+        <div class="section-label"><span>05</span> <span data-i18n="donationEyebrow">Soutenir le chœur</span></div>
+        <div class="donation-heading">
+          <div>
+            <h2 data-i18n="donationTitle">Votre générosité fait<br /><em>grandir nos voix.</em></h2>
+            <p data-i18n="donationIntro">Choisissez de faire un don maintenant ou de vous engager à donner avant une date qui vous convient.</p>
+          </div>
+          <span class="donation-mark" aria-hidden="true">✳</span>
+        </div>
+        <div id="donation-content"></div>
+      </section>
+
+      <section class="join-section" data-page="accueil">
+        <span class="join-spark">✳</span><div class="section-label section-label-light"><span data-i18n="whatsNext">Et la suite ?</span></div>
+        <h2 data-i18n="nextConcert">Un prochain concert,<br /><em>une nouvelle histoire.</em></h2>
+        <a class="button button-gold" href="#evenements" data-route="evenements"><span data-i18n="joinUs">Nous rejoindre en concert</span> <span>↗</span></a>
+      </section>
+
+      <section class="section contact-page" data-page="contact">
+        <div class="section-label"><span data-i18n="hereToHelp">Nous sommes à votre écoute</span></div>
+        <h2 data-i18n="haveQuestion">Une question ?<br /><em>Écrivez-nous.</em></h2>
+        <p data-i18n="contactIntro">Un problème avec votre réservation ou une question sur un concert ? Contactez directement l’équipe du chœur sur WhatsApp.</p>
+        <a class="button button-gold" id="contact-link" href="https://wa.me/243971023985" target="_blank" rel="noopener noreferrer"><span data-i18n="writeWhatsApp">Écrire au chœur sur WhatsApp</span> <span>↗</span></a>
+      </section>
+
+      <section class="section admin-page" data-page="admin">
+        <a class="underlined-link" href="#accueil" data-route="accueil" data-i18n="backToSite">← Retour au site public</a>
+        <div class="admin-page-content" id="admin-content"></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="brand brand-footer" href="/" data-route="accueil"><img class="brand-logo" id="footer-logo" alt="" hidden /><span class="brand-mark">RM</span><span class="brand-name">Redemptoris Mater<small data-i18n="choirSubtitle">Chœur des petits chanteurs</small></span></a>
+      <span data-i18n="musicUnitesUs">La musique nous unit.</span>
+      <a class="admin-link" id="admin-open" href="#admin" data-route="admin" data-i18n="adminLogin">Connexion administrateur</a>
+      <a class="admin-link" href="#contact" data-route="contact" data-i18n="contactSupport">Contact / assistance</a>
+      <span class="copyright">© <span id="year"></span> · <span data-i18n="inHarmony">Tous en harmonie</span></span>
+    </footer>
+
+    <dialog id="booking-dialog" class="dialog">
+      <form method="dialog" class="dialog-close-form"><button class="icon-close" aria-label="Fermer" data-i18n-aria="close">×</button></form>
+      <div id="booking-content"></div>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" defer></script>
+    <script src="/app.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" role="img" aria-labelledby="title">
+  <title id="title">Affiche provisoire pour un concert du chœur</title>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#4c1025"/>
+      <stop offset="1" stop-color="#801f3e"/>
+    </linearGradient>
+    <linearGradient id="gold">
+      <stop stop-color="#ead9ad"/>
+      <stop offset="1" stop-color="#bf9852"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#background)" d="M0 0h1200v700H0z"/>
+  <path fill="none" stroke="url(#gold)" stroke-width="2" d="M40 40h1120v620H40z"/>
+  <g fill="none" stroke="#fff9ee" stroke-opacity=".25">
+    <circle cx="600" cy="295" r="213"/>
+    <circle cx="600" cy="295" r="165"/>
+    <path d="M110 515c175-104 350-104 525 0s350 104 525 0" stroke-width="2"/>
+  </g>
+  <g fill="#fbf4e7" text-anchor="middle">
+    <text x="600" y="328" font-family="Georgia,serif" font-size="116">♫</text>
+    <text x="600" y="450" font-family="Georgia,serif" font-size="38">Le prochain concert</text>
+    <text x="600" y="506" font-family="Arial,sans-serif" font-size="17" letter-spacing="7">CHŒUR REDemptoris mater</text>
+  </g>
+  <circle cx="600" cy="135" r="7" fill="#dfc98f"/>
+  <circle cx="600" cy="581" r="7" fill="#dfc98f"/>
+</svg>
