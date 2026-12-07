@@ -6,7 +6,7 @@ Le site public propose un sélecteur français/anglais dans la navigation. Le ch
 
 ## Lancer le site en local
 
-Prérequis : le SDK .NET 11 et le service SQL Server Express (`SQLEXPRESS`) en cours d’exécution.
+Prérequis : le SDK .NET 11, **Node.js 20 ou plus récent** (pour l’interface Vue) et le service SQL Server Express (`SQLEXPRESS`) en cours d’exécution.
 
 La chaîne locale par défaut dans `appsettings.json` cible `.\SQLEXPRESS`, avec authentification Windows et la base `ChoirRedemptorisMater`. Créez cette base une fois avec SQL Server Management Studio ou `sqlcmd` si elle n’existe pas, puis lancez le site. Au premier démarrage, l’application crée ses tables et importe automatiquement `App_Data\content.json` et `App_Data\admins.json` si les tables correspondantes sont vides ; les fichiers JSON d’origine ne sont pas supprimés.
 
@@ -18,6 +18,22 @@ dotnet run --urls http://localhost:5187
 ```
 
 Ouvrez ensuite [http://localhost:5187](http://localhost:5187). Gardez le terminal ouvert pendant l'utilisation ; arrêtez le serveur avec `Ctrl+C`.
+
+## Interface Vue 3 (dossier `frontend/`)
+
+L’interface publique et l’administration sont écrites en **Vue 3 + Vite** dans `frontend/`. Le backend C# est inchangé : Vite compile l’interface dans `wwwroot/` (`index.html` et `assets/`), qu’ASP.NET sert comme avant. Ces fichiers générés ne sont pas versionnés.
+
+- `dotnet run` ou `dotnet build` compile l’interface automatiquement si ses sources ont changé (et lance `npm install` la première fois). Pour l’ignorer : `dotnet build -p:SkipFrontendBuild=true`.
+- Pour travailler sur l’interface avec rechargement instantané, lancez le site ASP.NET puis, dans un second terminal :
+
+```powershell
+cd frontend
+npm run dev
+```
+
+et ouvrez [http://localhost:5173](http://localhost:5173) : Vite relaie `/api`, `/uploads` et `/images` vers `http://localhost:5187`.
+
+Organisation : `src/pages/` (pages publiques), `src/admin/` (onglets de l’administration), `src/components/` (éléments réutilisables), `src/composables/` (données, langue, formats), `src/styles/` (`base.css` reprend l’ancienne feuille de style, `motion.css` les animations, `sections.css` les nouvelles sections). Les animations respectent le réglage « réduire les animations » du visiteur.
 
 ### Connexion initiale locale
 

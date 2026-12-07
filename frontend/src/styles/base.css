@@ -428,8 +428,6 @@ h1 em, h2 em { color: #a26d37; }
 .location-selection strong { color: var(--navy); }
 .location-selection span { color: var(--muted); }
 main { position: relative; }
-body.has-page-routing [data-page]:not(.page-visible):not(.page-transition-out) { display: none !important; }
-[data-page].page-transition-out { position: absolute; inset: 0; z-index: 1; width: 100%; pointer-events: none; }
 
 @media (max-width: 850px) {
   .main-nav { gap: 15px; }
@@ -461,7 +459,6 @@ body.has-page-routing [data-page]:not(.page-visible):not(.page-transition-out) {
   .ticket-statistics .event-stat { grid-column: 1 / -1; }
 }
 @media print {
-  body.has-page-routing [data-page]:not(.page-visible):not(.page-transition-out) { display: none !important; }
   .site-header, .site-footer, .dialog-close-form, .demo-banner, .dialog > .button { display: none !important; }
   .dialog[open] { position: static; display: block; width: 100%; max-width: none; max-height: none; padding: 0; overflow: visible; box-shadow: none; }
   .ticket-result { break-inside: avoid; border: 2px solid var(--ticket-color, var(--navy)); }

@@ -7,6 +7,10 @@ App_Data/content.json
 App_Data/admins.json
 App_Data/keys/
 wwwroot/uploads/
+# Interface Vue : dépendances et fichiers générés par « npm run build » (voir frontend/).
+frontend/node_modules/
+wwwroot/index.html
+wwwroot/assets/
 .env
 .env.*
 !.env.example

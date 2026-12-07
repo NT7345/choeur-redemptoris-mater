@@ -156,6 +156,7 @@ app.MapGet("/api/content", async (ChoirStore store, IConfiguration configuration
             concert.Price,
             concert.Capacity,
             concert.GalleryUrl,
+            concert.IsPinned,
             Categories = concert.Categories.Select(category =>
             {
                 var sold = content.Tickets.Count(ticket =>
@@ -687,6 +688,11 @@ admin.MapPost("/events", async (EventInput input, ChoirStore store) =>
         }).ToList();
         existing.Capacity = existing.Categories.Sum(category => category.Capacity);
         existing.Price = existing.Categories.Min(category => category.Price);
+        existing.IsPinned = input.IsPinned;
+        // Un seul événement épinglé à la fois : épingler celui-ci désépingle les autres.
+        if (input.IsPinned)
+            foreach (var other in content.Events.Where(item => item.Id != existing.Id))
+                other.IsPinned = false;
         if (!content.Events.Any(item => item.Id == existing.Id))
             content.Events.Add(existing);
         return (Concert: (ConcertEvent?)existing, Error: (string?)null, NotFound: false);

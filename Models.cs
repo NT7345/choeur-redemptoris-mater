@@ -41,6 +41,8 @@ public sealed class ConcertEvent
     public decimal Price { get; set; }
     public int Capacity { get; set; } = 100;
     public string GalleryUrl { get; set; } = string.Empty;
+    // Événement mis en avant par une bannière sur tout le site (un seul à la fois).
+    public bool IsPinned { get; set; }
     public List<TicketCategory> Categories { get; set; } = [];
 }
 
@@ -146,7 +148,8 @@ public sealed record EventInput(
     decimal Price,
     int Capacity,
     string? GalleryUrl,
-    List<TicketCategory>? Categories);
+    List<TicketCategory>? Categories,
+    bool IsPinned = false);
 public sealed record LoginInput(string Email, string Password);
 public sealed record CreateAdminInput(string Name, string Email, string Password);
 public sealed record BrandingInput(string? LogoUrl);
