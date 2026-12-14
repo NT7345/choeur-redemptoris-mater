@@ -125,6 +125,8 @@ public sealed class ChoirStore
         content.Tickets ??= [];
         content.PaymentReservations ??= [];
         content.Donations ??= [];
+        content.PracticeLocation ??= string.Empty;
+        content.RehearsalSchedule ??= string.Empty;
         foreach (var news in content.News)
         {
             news.ImageUrls ??= [];

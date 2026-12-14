@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#701a34" />
+    <meta name="theme-color" content="#68162f" />
     <meta name="description" content="Actualités, concerts et billets du Chœur des petits chanteurs Redemptoris Mater." />
     <title>Chœur des petits chanteurs Redemptoris Mater</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-    <link rel="stylesheet" href="/styles.css" />
+    <link rel="stylesheet" href="/styles.css?v=20261214-2032" />
   </head>
   <body>
     <div class="welcome-screen" id="welcome-screen" role="dialog" aria-modal="true" aria-label="Bienvenue" aria-hidden="true" hidden>
@@ -39,11 +39,6 @@
         <a href="#evenements" data-route="evenements" data-i18n="navEvents">Événements</a>
         <a href="#souvenirs" data-route="souvenirs" data-i18n="navMemories">Souvenirs</a>
         <a href="#dons" data-route="dons" data-i18n="navDonate">Faire un don</a>
-        <label class="language-switch"><span data-i18n="languageLabel">Langue</span>
-          <select id="language-select" aria-label="Langue du site" data-i18n-aria="languageLabel">
-            <option value="fr">Français</option><option value="en">English</option>
-          </select>
-        </label>
       </nav>
     </header>
 
@@ -67,12 +62,6 @@
           </div>
           <div class="hero-note"><span class="note-icon">♫</span><span data-i18n="heroNote">Des voix qui rassemblent,<br /><strong>des souvenirs qui restent.</strong></span></div>
         </div>
-        <div class="hero-art" aria-label="Illustration de notes de musique">
-          <div class="art-sun"></div><div class="art-ring art-ring-one"></div><div class="art-ring art-ring-two"></div>
-          <span class="art-note art-note-one">♪</span><span class="art-note art-note-two">♫</span><span class="art-star">✳</span>
-          <div class="art-caption"><span data-i18n="whoSings">Qui bene cantat</span><strong data-i18n="praysTwice">Bis orat</strong></div>
-          <span class="art-bottom-label">Redemptoris mater · CHŒUR</span>
-        </div>
         <div class="hero-footer"><span data-i18n="location">Goma, République Démocratique du Congo</span><span data-i18n="listenShare">Écouter · Partager · S’émerveiller</span><span data-i18n="scrollDiscover">Scroll pour découvrir ↓</span></div>
       </section>
 
@@ -91,6 +80,28 @@
           <h2 data-i18n="choirFamily">Un chœur, une famille,<br /><em>une même passion.</em></h2>
           <p data-i18n="choirStory">Le Chœur des petits chanteurs Redemptoris Mater oeuvrant à la paroisse Bienheureuse Anuarite, rassemble les voix des jeunes de tous les âges autour du chant, de la foi et du partage. Répétitions, rencontres, messes et concerts font vivre cette belle aventure collective. Au delà de nos chants, nous sommes une famille qui se soutient et s'inspire mutuellement dans cette aventure artistique et spirituelle. Créée depuis 2010, le choeur totalise aujourd'hui 16 années d'existence et a connu des hauts et des bas mais a survecu grâce à Dieu et à l'amour du choeur qui nous unit. Le choeur compte aujourd'hui plus de 200 chantres et exerce son ministère comme il le faut.</p>
         </article>
+      </section>
+
+      <section class="section practice-info-section" data-page="apropos">
+        <div class="section-heading">
+          <div>
+            <div class="section-label"><span>✳</span> Informations pratiques</div>
+            <h2>Retrouvons-nous <em>en musique.</em></h2>
+          </div>
+          <span class="section-aside">Lieu et horaires de nos répétitions</span>
+        </div>
+        <div class="practice-info-grid">
+          <article class="practice-info-card">
+            <span class="practice-info-icon" aria-hidden="true">⌖</span>
+            <div class="section-label">Lieu des répétitions</div>
+            <div id="practice-location-content"><p class="empty-state">Chargement du lieu…</p></div>
+          </article>
+          <article class="practice-info-card">
+            <span class="practice-info-icon" aria-hidden="true">◷</span>
+            <div class="section-label">Programme hebdomadaire</div>
+            <div id="rehearsal-schedule-content"><p class="empty-state">Chargement des horaires…</p></div>
+          </article>
+        </div>
       </section>
 
       <section class="section about-photos" data-page="apropos">
@@ -180,6 +191,6 @@
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js" defer></script>
-    <script src="/app.js" defer></script>
+    <script src="/app.js?v=20261214-2030" defer></script>
   </body>
 </html>

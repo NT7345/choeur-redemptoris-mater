@@ -7,6 +7,8 @@ public sealed class ChoirContent
     public List<PaymentReservation> PaymentReservations { get; set; } = [];
     public List<DonationRecord> Donations { get; set; } = [];
     public string LogoUrl { get; set; } = string.Empty;
+    public string PracticeLocation { get; set; } = "Goma, Paroisse Bienheureuse Anuarite, Lycée Sainte Ursule";
+    public string RehearsalSchedule { get; set; } = "Mercredi 15H-17H\nSamedi 15H-17H30";
 }
 
 public sealed class NewsItem
@@ -150,6 +152,7 @@ public sealed record EventInput(
 public sealed record LoginInput(string Email, string Password);
 public sealed record CreateAdminInput(string Name, string Email, string Password);
 public sealed record BrandingInput(string? LogoUrl);
+public sealed record ChoirInfoInput(string? PracticeLocation, string? RehearsalSchedule);
 public sealed record CurrencyInput(string Code, string Symbol, decimal CdfPerUsd);
 
 public sealed class AdminUser

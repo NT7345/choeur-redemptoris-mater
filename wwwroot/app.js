@@ -12,79 +12,7 @@ const routePaths = {
   contact: "/contact",
   admin: "/admin"
 };
-const englishText = {
-  home: "Home",
-  openMenu: "Open menu",
-  mainNavigation: "Main navigation",
-  navHome: "Home",
-  navAbout: "About",
-  navNews: "News",
-  navEvents: "Events",
-  navMemories: "Memories",
-  navDonate: "Donate",
-  donationEyebrow: "Support the choir",
-  donationTitle: "Your generosity helps<br /><em>our voices grow.</em>",
-  donationIntro: "Choose to make a donation now or pledge to give by a date that works for you.",
-  languageLabel: "Language",
-  choirSubtitle: "Children's Choir",
-  heroEyebrow: "One voice, one heart, one family",
-  heroTitle: "Singing together,<br /><em>growing in harmony.</em>",
-  heroIntro: "Welcome to the Redemptoris Mater Children's Choir. Discover our news and share the joy of music with us.",
-  discoverConcerts: "Discover our concerts",
-  ourNews: "Our news",
-  heroNote: "Voices that bring us together,<br /><strong>memories that stay with us.</strong>",
-  whoSings: "Whoever sings well",
-  praysTwice: "prays twice",
-  location: "Goma, Democratic Republic of the Congo",
-  listenShare: "Listen · Share · Be inspired",
-  scrollDiscover: "Scroll to discover ↓",
-  ourChoir: "Our choir",
-  choirInPictures: "The choir in pictures",
-  welcomePhotos: "Welcome to our <em>world.</em>",
-  photoMoments: "A few moments from our life and music",
-  galleryOurChoir: "Life in our choir",
-  aboutPhotosTitle: "Faces, voices,<br /><em>memories.</em>",
-  choirInPictures: "The choir in pictures",
-  welcomePhotos: "Welcome to our <em>world.</em>",
-  photoMoments: "A few moments from our life and music",
-  galleryOurChoir: "Life in our choir",
-  aboutPhotosTitle: "Faces, voices,<br /><em>memories.</em>",
-  musicLanguage: "Music is<br />our <em>common language.</em>",
-  choirIntro: "Children, families and a shared passion: singing brings us together and helps us grow. Here, every voice matters and every concert is a wonderful opportunity to meet.",
-  followJourney: "Follow our journey",
-  ourStory: "Our story",
-  choirFamily: "One choir, one family,<br /><em>one shared passion.</em>",
-  choirStory: "The Redemptoris Mater Children's Choir brings together voices of all ages through singing, faith and fellowship. Rehearsals, gatherings and concerts bring this wonderful shared journey to life.",
-  choirJournal: "The choir journal",
-  latestNews: "Latest <em>news</em>",
-  dailyLife: "The life of our choir, day by day",
-  loadingNews: "Loading news…",
-  loadingArticle: "Loading article…",
-  saveTheDate: "Save the date",
-  momentsTogether: "Moments to<br /><em>share together.</em>",
-  concertsIntro: "Join us at a concert and book your seats in just a few clicks.",
-  loadingEvents: "Loading concerts…",
-  loadingEvent: "Loading event…",
-  afterTheMusic: "After the final note",
-  memoriesTitle: "Beautiful moments<br /><em>are meant to be shared.</em>",
-  memoriesIntro: "Our concerts create precious memories. Browse the photo albums shared after each event.",
-  noAlbums: "Memories will appear here as they become available.",
-  whatsNext: "What comes next?",
-  nextConcert: "A new concert,<br /><em>a new story.</em>",
-  joinUs: "Join us at a concert",
-  hereToHelp: "We are here to help",
-  haveQuestion: "Have a question?<br /><em>Get in touch.</em>",
-  contactIntro: "Having trouble with your booking or have a question about a concert? Contact the choir team directly on WhatsApp.",
-  writeWhatsApp: "Message the choir on WhatsApp",
-  backToSite: "← Back to the public site",
-  musicUnitesUs: "Music brings us together.",
-  adminLogin: "Administrator login",
-  contactSupport: "Contact / support",
-  inHarmony: "Together in harmony",
-  close: "Close"
-};
 let siteContent = { news: [], events: [], whatsapp: "243971023985", donationPaymentDetails: {} };
-let currentLanguage = localStorage.getItem("choir-language") === "en" ? "en" : "fr";
 let adminUser;
 let toastTimer;
 let scannerStream;
@@ -108,11 +36,7 @@ const EVENT_DURATION_MS = 4 * 60 * 60 * 1000;
 const TICKET_SALES_DURATION_MS = 2 * 60 * 60 * 1000;
 
 document.querySelector("#year").textContent = new Date().getFullYear();
-document.querySelector("#language-select").value = currentLanguage;
 startWelcomeAnimation();
-document.querySelector("#language-select").addEventListener("change", event => {
-  setLanguage(event.currentTarget.value);
-});
 document.addEventListener("click", event => {
   const newsLink = event.target.closest("[data-news-id]");
   if (newsLink) {
@@ -143,7 +67,6 @@ document.querySelectorAll("#main-nav a").forEach(link => link.addEventListener("
 window.addEventListener("popstate", () => transitionRoute(showRoute));
 bookingDialog.addEventListener("close", () => { bookingContent.innerHTML = ""; });
 showRoute();
-applyLanguage();
 loadContent();
 
 function startWelcomeAnimation() {
@@ -155,12 +78,11 @@ function startWelcomeAnimation() {
   }
 
   sessionStorage.setItem("choir-welcome-seen", "true");
-  const english = currentLanguage === "en";
-  screen.setAttribute("aria-label", english ? "Welcome" : "Bienvenue");
-  document.querySelector("#welcome-kicker").textContent = english ? "Children's Choir" : "Chœur des petits chanteurs";
+  screen.setAttribute("aria-label", "Bienvenue");
+  document.querySelector("#welcome-kicker").textContent = "Chœur des petits chanteurs";
   document.querySelector("#welcome-title").textContent = "Redemptoris Mater";
-  document.querySelector("#welcome-message").textContent = english ? "Music brings us together." : "La musique nous unit.";
-  document.querySelector("#welcome-skip").innerHTML = `${english ? "Enter the website" : "Entrer sur le site"} <span aria-hidden="true">→</span>`;
+  document.querySelector("#welcome-message").textContent = "La musique nous unit.";
+  document.querySelector("#welcome-skip").innerHTML = `Entrer sur le site <span aria-hidden="true">→</span>`;
   screen.hidden = false;
   screen.setAttribute("aria-hidden", "false");
   document.body.classList.add("welcome-active");
@@ -186,72 +108,12 @@ function dismissWelcome() {
   }, 550);
 }
 
-function setLanguage(language) {
-  currentLanguage = language === "en" ? "en" : "fr";
-  localStorage.setItem("choir-language", currentLanguage);
-  applyLanguage();
-  renderNews(siteContent.news);
-  renderEvents(siteContent.events);
-  renderGalleries(siteContent.events);
-  renderChoirPhotos(siteContent.choirPhotos || []);
-  renderDonationPage();
-  resumePendingPayment();
-  if (location.pathname.startsWith("/actualites/") || location.pathname.startsWith("/evenements/"))
-    showRoute();
-  const currencyNote = document.querySelector("#currency-rate-note");
-  if (currencyNote)
-    currencyNote.textContent = text(`Tarifs en USD · taux indicatif : ${currencyRateLabel()}.`, `Prices in USD · indicative rate: ${currencyRateLabel()}.`);
-}
-
-function applyLanguage() {
-  document.documentElement.lang = currentLanguage;
-  document.querySelector("#language-select").value = currentLanguage;
-  document.querySelectorAll("[data-i18n]").forEach(element => {
-    if (!Object.hasOwn(englishText, element.dataset.i18n)) return;
-    if (!element.dataset.i18nFr)
-      element.dataset.i18nFr = element.innerHTML;
-    element.innerHTML = currentLanguage === "en"
-      ? englishText[element.dataset.i18n]
-      : element.dataset.i18nFr;
-  });
-  document.querySelectorAll("[data-i18n-aria]").forEach(element => {
-    const key = element.dataset.i18nAria;
-    if (!element.dataset.i18nAriaFr)
-      element.dataset.i18nAriaFr = element.getAttribute("aria-label") || "";
-    element.setAttribute("aria-label", currentLanguage === "en"
-      ? englishText[key] || element.dataset.i18nAriaFr
-      : element.dataset.i18nAriaFr);
-  });
-  document.title = currentLanguage === "en"
-    ? "Redemptoris Mater Children's Choir"
-    : "Chœur des petits chanteurs Redemptoris Mater";
-  document.querySelector('meta[name="description"]').content = currentLanguage === "en"
-    ? "News, concerts and tickets from the Redemptoris Mater Children's Choir."
-    : "Actualités, concerts et billets du Chœur des petits chanteurs Redemptoris Mater.";
-}
-
 function text(french, english) {
-  return currentLanguage === "en" ? english : french;
+  return french;
 }
 
 function localizeApiMessage(message) {
-  if (currentLanguage !== "en") return message;
-  const messages = {
-    "Ce concert n'est plus disponible.": "This concert is no longer available.",
-    "La billetterie de ce concert est fermée.": "Ticket sales for this event are closed.",
-    "Indiquez un nom valide (100 caractères maximum).": "Please enter a valid name (up to 100 characters).",
-    "Indiquez une adresse e-mail valide.": "Please enter a valid email address.",
-    "Vous pouvez réserver de 1 à 8 billets.": "You can book between 1 and 8 tickets.",
-    "Choisissez une catégorie de billet valide.": "Please choose a valid ticket category.",
-    "Il ne reste pas assez de places dans cette catégorie.": "There are not enough seats left in this category.",
-    "Choisissez un type de don valide.": "Please choose a valid donation type.",
-    "Indiquez un numéro de téléphone valide.": "Please enter a valid phone number.",
-    "Indiquez un montant supérieur à zéro et inférieur ou égal à 10 000 000 USD.": "Enter an amount above zero and no more than USD 10,000,000.",
-    "Choisissez une date butoir valide, aujourd'hui ou ultérieure.": "Choose a valid deadline of today or later.",
-    "Ce moyen de paiement n'est pas encore configuré. Contactez le chœur pour obtenir ses coordonnées.": "This payment method is not configured yet. Contact the choir for its payment details.",
-    "La référence du transfert ne peut pas dépasser 120 caractères.": "The transfer reference cannot exceed 120 characters."
-  };
-  return messages[message] || message;
+  return message;
 }
 
 async function request(url, options = {}) {
@@ -497,6 +359,7 @@ async function loadContent() {
     renderEvents(siteContent.events);
     renderGalleries(siteContent.events);
     renderChoirPhotos(siteContent.choirPhotos || []);
+    renderPracticeInfo();
     if (location.pathname === "/dons") showRoute();
     const currencyNote = document.querySelector("#currency-rate-note");
     if (currencyNote)
@@ -508,7 +371,24 @@ async function loadContent() {
   } catch (error) {
     document.querySelector("#news-list").innerHTML = `<p class="empty-state">${text("Les actualités n’ont pas pu être chargées.", "News could not be loaded.")} ${escapeHtml(error.message)}</p>`;
     document.querySelector("#events-list").innerHTML = `<p class="empty-state empty-dark">${text("Les concerts n’ont pas pu être chargés.", "Concerts could not be loaded.")} ${escapeHtml(error.message)}</p>`;
+    document.querySelector("#practice-location-content").innerHTML = `<p class="empty-state">Le lieu n’a pas pu être chargé.</p>`;
+    document.querySelector("#rehearsal-schedule-content").innerHTML = `<p class="empty-state">Les horaires n’ont pas pu être chargés.</p>`;
   }
+}
+
+function renderPracticeInfo() {
+  const locationTarget = document.querySelector("#practice-location-content");
+  const scheduleTarget = document.querySelector("#rehearsal-schedule-content");
+  const location = siteContent.practiceLocation?.trim() || "";
+  const schedule = siteContent.rehearsalSchedule?.trim() || "";
+
+  locationTarget.innerHTML = location
+    ? `<p class="practice-info-value">${escapeHtml(location)}</p>
+       <a class="practice-map-link" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(location)}" target="_blank" rel="noopener noreferrer">Ouvrir dans Google Maps <span aria-hidden="true">↗</span></a>`
+    : `<p class="empty-state">Le lieu sera bientôt précisé.</p>`;
+  scheduleTarget.innerHTML = schedule
+    ? `<p class="practice-info-value">${escapeHtml(schedule)}</p>`
+    : `<p class="empty-state">Les horaires seront bientôt précisés.</p>`;
 }
 
 function renderBranding(logoUrl) {
@@ -692,9 +572,7 @@ function startCountdowns() {
     const hours = Math.floor((seconds % 86400) / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
     const secs = seconds % 60;
-    element.textContent = currentLanguage === "en"
-      ? `In ${days} d · ${String(hours).padStart(2, "0")} h · ${String(minutes).padStart(2, "0")} min · ${String(secs).padStart(2, "0")} sec`
-      : `Dans ${days} j · ${String(hours).padStart(2, "0")} h · ${String(minutes).padStart(2, "0")} min · ${String(secs).padStart(2, "0")} s`;
+    element.textContent = `Dans ${days} j · ${String(hours).padStart(2, "0")} h · ${String(minutes).padStart(2, "0")} min · ${String(secs).padStart(2, "0")} s`;
   });
   update();
   if (document.querySelector("[data-event-status]"))
@@ -984,6 +862,7 @@ async function renderAdminDashboard(tab) {
       <button data-tab="tickets" class="${tab === "tickets" ? "active" : ""}">Billets</button>
       <button data-tab="donations" class="${tab === "donations" ? "active" : ""}">Dons</button>
       <button data-tab="accounts" class="${tab === "accounts" ? "active" : ""}">Admins</button>
+      <button data-tab="practice" class="${tab === "practice" ? "active" : ""}">Infos pratiques</button>
       <button data-tab="branding" class="${tab === "branding" ? "active" : ""}">Identité</button>
     </div><div id="admin-panel">Chargement…</div>`;
   adminContent.querySelector("#admin-logout").addEventListener("click", async () => {
@@ -1001,6 +880,7 @@ async function renderAdminDashboard(tab) {
     if (tab === "tickets") await renderTicketsAdmin(panel);
     if (tab === "donations") await renderDonationsAdmin(panel);
     if (tab === "accounts") await renderAccountsAdmin(panel);
+    if (tab === "practice") renderPracticeInfoAdmin(panel);
     if (tab === "branding") renderBrandingAdmin(panel);
   } catch (error) {
     panel.innerHTML = `<p class="form-error">${escapeHtml(error.message)}</p>`;
@@ -1647,11 +1527,36 @@ function renderBrandingAdmin(panel) {
   });
 }
 
+function renderPracticeInfoAdmin(panel) {
+  panel.innerHTML = `<p class="dialog-intro">Ces informations sont affichées dans la page « À propos ». Le lien Google Maps est généré automatiquement à partir du lieu.</p>
+    <form class="admin-form" id="practice-info-form">
+      <label class="full">Lieu des répétitions<input name="practiceLocation" maxlength="500" value="${escapeHtml(siteContent.practiceLocation || "")}" placeholder="Goma, Paroisse Bienheureuse Anuarite, Lycée Sainte Ursule" /></label>
+      <label class="full">Programme hebdomadaire<textarea name="rehearsalSchedule" maxlength="2000" rows="4" placeholder="Mercredi 15H-17H&#10;Samedi 15H-17H30">${escapeHtml(siteContent.rehearsalSchedule || "")}</textarea><span class="field-help">Une séance par ligne. Les retours à la ligne seront conservés sur le site.</span></label>
+      <button class="button button-gold" type="submit">Enregistrer les informations <span>→</span></button>
+    </form>`;
+  panel.querySelector("#practice-info-form").addEventListener("submit", async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = form.querySelector("button[type=submit]");
+    button.disabled = true;
+    try {
+      const values = Object.fromEntries(new FormData(form));
+      await request("/api/admin/choir-info", { method: "POST", body: JSON.stringify(values) });
+      await loadContent();
+      await renderAdminDashboard("practice");
+      showToast("Lieu et programme de répétition enregistrés.");
+    } catch (error) {
+      showToast(error.message);
+      if (button.isConnected) button.disabled = false;
+    }
+  });
+}
+
 function formatDate(value) {
   return new Intl.DateTimeFormat(dateLocale(), { day: "numeric", month: "long", year: "numeric" }).format(new Date(value));
 }
 function dateLocale() {
-  return currentLanguage === "en" ? "en-GB" : "fr-BE";
+  return "fr-BE";
 }
 function formatPrice(value) {
   const currency = siteContent.currency || { code: "USD", cdfPerUsd: 2400 };
