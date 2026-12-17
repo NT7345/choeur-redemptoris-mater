@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, onBeforeUnmount, ref, watch } from "vue";
 import { useRoute } from "vue-router";
-import { t } from "../composables/i18n.js";
+import { language, setLanguage, t } from "../composables/i18n.js";
 import BrandMark from "./BrandMark.vue";
 
 const route = useRoute();
@@ -37,6 +37,12 @@ onBeforeUnmount(() => window.removeEventListener("scroll", onScroll));
     </button>
     <nav class="main-nav" :class="{ open: menuOpen }" :aria-label="t('Navigation principale', 'Main navigation')">
       <RouterLink v-for="link in links" :key="link.name" :to="link.to" :class="{ active: activeSection === link.name }">{{ link.label }}</RouterLink>
+      <label class="language-switch"><span>{{ t("Langue", "Language") }}</span>
+        <select :value="language" :aria-label="t('Langue du site', 'Site language')" @change="setLanguage($event.target.value)">
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+        </select>
+      </label>
     </nav>
   </header>
 </template>

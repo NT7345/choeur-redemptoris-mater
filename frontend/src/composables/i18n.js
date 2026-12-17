@@ -1,10 +1,12 @@
 import { ref, watchEffect } from "vue";
 
-// Le site est en français uniquement (choix de l'équipe, décembre 2026) : les visiteurs peuvent utiliser la
-// traduction de leur navigateur. Les textes anglais passés à t() sont conservés au cas où une version
-// bilingue reviendrait, mais ils ne sont plus affichés.
-export const language = ref("fr");
-localStorage.removeItem("choir-language");
+// Langue du site public : français par défaut, anglais au choix, mémorisée sur l'appareil.
+export const language = ref(localStorage.getItem("choir-language") === "en" ? "en" : "fr");
+
+export function setLanguage(value) {
+  language.value = value === "en" ? "en" : "fr";
+  localStorage.setItem("choir-language", language.value);
+}
 
 // t("texte français", "English text") : renvoie le texte de la langue active.
 export function t(french, english) {

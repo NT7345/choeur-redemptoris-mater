@@ -73,26 +73,26 @@ const rhythm = computed(() => [
     <section class="section practice-info-section">
       <div class="section-heading" v-reveal>
         <div>
-          <div class="section-label"><span>✳</span> <span>Informations pratiques</span></div>
-          <h2>Retrouvons-nous <em>en musique.</em></h2>
+          <div class="section-label"><span>03</span> <span>{{ t("Informations pratiques", "Practical information") }}</span></div>
+          <h2>{{ t("Retrouvons-nous", "Come and") }} <em>{{ t("en musique.", "sing with us.") }}</em></h2>
         </div>
-        <span class="section-aside">Lieu et horaires de nos répétitions</span>
+        <span class="section-aside">{{ t("Lieu et horaires de nos répétitions", "Where and when we rehearse") }}</span>
       </div>
       <div class="practice-info-grid" v-reveal:stagger>
         <article class="practice-info-card">
           <span class="practice-info-icon" aria-hidden="true">⌖</span>
-          <div class="section-label">Lieu des répétitions</div>
+          <div class="section-label">{{ t("Lieu des répétitions", "Rehearsal venue") }}</div>
           <template v-if="practiceLocation">
             <p class="practice-info-value">{{ practiceLocation }}</p>
-            <a class="practice-map-link" :href="practiceMapUrl" target="_blank" rel="noopener noreferrer">Ouvrir dans Google Maps <span aria-hidden="true">↗</span></a>
+            <a class="practice-map-link" :href="practiceMapUrl" target="_blank" rel="noopener noreferrer">{{ t("Ouvrir dans Google Maps", "Open in Google Maps") }} <span aria-hidden="true">↗</span></a>
           </template>
-          <p v-else class="empty-state">{{ contentLoaded ? "Le lieu sera bientôt précisé." : "Chargement du lieu…" }}</p>
+          <p v-else class="empty-state">{{ contentLoaded ? t("Le lieu sera bientôt précisé.", "The venue will be announced soon.") : t("Chargement du lieu…", "Loading venue…") }}</p>
         </article>
         <article class="practice-info-card">
           <span class="practice-info-icon" aria-hidden="true">◷</span>
-          <div class="section-label">Programme hebdomadaire</div>
+          <div class="section-label">{{ t("Programme hebdomadaire", "Weekly schedule") }}</div>
           <p v-if="rehearsalSchedule" class="practice-info-value">{{ rehearsalSchedule }}</p>
-          <p v-else class="empty-state">{{ contentLoaded ? "Les horaires seront bientôt précisés." : "Chargement des horaires…" }}</p>
+          <p v-else class="empty-state">{{ contentLoaded ? t("Les horaires seront bientôt précisés.", "The schedule will be announced soon.") : t("Chargement des horaires…", "Loading schedule…") }}</p>
         </article>
       </div>
     </section>

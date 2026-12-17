@@ -21,6 +21,11 @@
 
 /* --- Accueil ------------------------------------------------------------ */
 .hero-title { margin: 24px 0 18px; }
+.hero-art.has-photos { background: #3a1220; }
+.hero-photos { position: absolute; inset: 0; }
+.hero-art.has-photos::after { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, #35101ecc); content: ""; }
+.hero-art.has-photos .art-caption, .hero-art.has-photos .art-bottom-label { z-index: 1; }
+.hero-art.has-photos .art-bottom-label { color: #fffdfbcc; }
 .section-aside-link { color: var(--navy); font-weight: 700; transition: color .2s; }
 .section-aside-link:hover { color: #ad7a20; }
 .button-ghost { border: 1px solid #ddc38a88; color: #f8efe0; background: transparent; }
@@ -146,6 +151,7 @@
 }
 @media (max-width: 650px) {
   .hero { min-height: 0; padding-bottom: 64px; }
+  .hero-art { position: relative; top: auto; right: auto; width: 100%; height: 320px; margin-top: 34px; }
   .pillars-grid { grid-template-columns: 1fr; }
   .figures-grid { gap: 26px 14px; }
   .figures-band, .next-concert, .quote-section { padding-right: 7%; padding-left: 7%; }
@@ -242,3 +248,19 @@
 .operator-chip { padding: 4px 9px; border: 1px solid #e4d8cf; border-radius: 99px; color: var(--muted); background: white; font-size: 10px; font-weight: 700; transition: color .2s, background .2s, border-color .2s, transform .2s; }
 .operator-chip.is-active { border-color: var(--gold); color: var(--navy-deep); background: #f6e7c4; transform: translateY(-1px); }
 .operator-warning { margin-top: 6px; color: #8a4b12; }
+
+/* ---------- À propos : informations pratiques (lieu et horaires des répétitions) ---------- */
+.practice-info-section { border-top: 1px solid var(--line); background: #fcf8f3; }
+.practice-info-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.practice-info-card { position: relative; min-width: 0; padding: 28px; border-top: 3px solid var(--gold); background: white; box-shadow: 0 10px 30px #41132610; transition: transform .3s var(--ease-out, ease), box-shadow .3s; }
+.practice-info-card:hover { transform: translateY(-4px); box-shadow: 0 16px 36px #4113261c; }
+.practice-info-icon { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; color: var(--gold); background: var(--navy); font: 20px var(--serif); }
+.practice-info-card .section-label { margin: 18px 0 10px; }
+.practice-info-value { margin: 0; color: var(--navy); font: 500 19px/1.7 var(--serif); overflow-wrap: anywhere; white-space: pre-line; }
+.practice-map-link { display: inline-flex; gap: 8px; align-items: center; margin-top: 16px; padding-bottom: 4px; border-bottom: 1px solid var(--gold); color: var(--navy); font-size: 11px; font-weight: 700; transition: color .2s; }
+.practice-map-link:hover { color: #ad7a20; }
+@media (max-width: 650px) {
+  .practice-info-grid { grid-template-columns: 1fr; gap: 12px; }
+  .practice-info-card { padding: 22px; }
+}
+

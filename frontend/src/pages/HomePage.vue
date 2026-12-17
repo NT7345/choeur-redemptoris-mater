@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { t } from "../composables/i18n.js";
 import { site, nextEvent, contentLoaded, whatsappUrl } from "../composables/content.js";
 import { formatDate, formatTime, safeImageUrl } from "../composables/format.js";
+import HeroArt from "../components/HeroArt.vue";
 import WordMarquee from "../components/WordMarquee.vue";
 import PhotoGrid from "../components/PhotoGrid.vue";
 import NewsCard from "../components/NewsCard.vue";
@@ -43,6 +44,7 @@ const latestNews = computed(() => site.news.slice(0, 3));
         </div>
         <div class="hero-note hero-rise" style="--d: 5"><span class="note-icon">♫</span><span>{{ t("Des voix qui rassemblent,", "Voices that bring us together,") }}<br /><strong>{{ t("des souvenirs qui restent.", "memories that stay with us.") }}</strong></span></div>
       </div>
+      <HeroArt />
       <div class="hero-footer">
         <span>{{ t("Goma, République Démocratique du Congo", "Goma, Democratic Republic of the Congo") }}</span>
         <span>{{ t("Écouter · Partager · S’émerveiller", "Listen · Share · Be inspired") }}</span>
