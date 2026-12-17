@@ -21,11 +21,6 @@
 
 /* --- Accueil ------------------------------------------------------------ */
 .hero-title { margin: 24px 0 18px; }
-.hero-art.has-photos { background: #3a1220; }
-.hero-photos { position: absolute; inset: 0; }
-.hero-art.has-photos::after { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, #35101ecc); content: ""; }
-.hero-art.has-photos .art-caption, .hero-art.has-photos .art-bottom-label { z-index: 1; }
-.hero-art.has-photos .art-bottom-label { color: #fffdfbcc; }
 .section-aside-link { color: var(--navy); font-weight: 700; transition: color .2s; }
 .section-aside-link:hover { color: #ad7a20; }
 .button-ghost { border: 1px solid #ddc38a88; color: #f8efe0; background: transparent; }
@@ -151,7 +146,6 @@
 }
 @media (max-width: 650px) {
   .hero { min-height: 0; padding-bottom: 64px; }
-  .hero-art { position: relative; top: auto; right: auto; width: 100%; height: 320px; margin-top: 34px; }
   .pillars-grid { grid-template-columns: 1fr; }
   .figures-grid { gap: 26px 14px; }
   .figures-band, .next-concert, .quote-section { padding-right: 7%; padding-left: 7%; }

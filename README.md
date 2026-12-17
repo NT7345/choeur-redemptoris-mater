@@ -2,7 +2,7 @@
 
 Site en français avec des pages distinctes (accueil, à propos, actualités, événements, souvenirs et contact), un espace d'administration connecté, les affiches et images, les catégories de billets avec couleurs et quotas, les QR codes nominatifs et le contrôle des entrées. Le stockage principal du contenu et des comptes administrateur utilise SQL Server Express.
 
-Le site public propose un sélecteur français/anglais dans la navigation. Le choix de langue est mémorisé sur l’appareil du visiteur. Les textes saisis par les administrateurs (actualités, descriptions d’événements, catégories et adresses) restent dans leur langue d’origine : ils ne sont pas traduits automatiquement. L’espace d’administration reste en français.
+Le site public et l’espace d’administration sont en français. Les visiteurs peuvent utiliser la traduction intégrée à leur navigateur ; les textes saisis par les administrateurs (actualités, descriptions d’événements, catégories et adresses) ne sont pas traduits par l’application.
 
 ## Lancer le site en local
 
@@ -59,6 +59,7 @@ Si aucun compte n’existe dans SQL Server ni dans le fichier JSON importé, le 
 - **Compteurs** : billets émis, places retenues en attente, entrées validées, places restantes et paiements à vérifier, globalement et par événement.
 - **Admins** : créer un compte séparé par organisateur et révoquer des comptes.
 - **Identité** : installer ou remplacer le logo du chœur. Le monogramme provisoire est utilisé tant que le logo n'est pas configuré.
+- **Infos pratiques** : modifier l’adresse du lieu et les horaires de répétition affichés dans « À propos » ; le lien vers Google Maps est généré à partir de l’adresse.
 
 Les données existantes ne sont pas remplacées. Au premier lancement de cette version, les actualités et événements sans image reçoivent une illustration locale provisoire, les événements sans catégorie reçoivent une catégorie « Standard », et les QR codes déjà enregistrés sont conservés. Les images et adresses peuvent ensuite être complétées ou changées dans l'espace administrateur. Le fichier du logo actuel, s'il existe, est conservé.
 

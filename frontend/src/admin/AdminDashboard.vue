@@ -10,6 +10,7 @@ import TicketsAdmin from "./TicketsAdmin.vue";
 import DonationsAdmin from "./DonationsAdmin.vue";
 import AccountsAdmin from "./AccountsAdmin.vue";
 import BrandingAdmin from "./BrandingAdmin.vue";
+import PracticeInfoAdmin from "./PracticeInfoAdmin.vue";
 
 const props = defineProps({ user: { type: Object, required: true } });
 const emit = defineEmits(["logout"]);
@@ -22,6 +23,7 @@ const tabs = [
   { id: "tickets", label: "Billets", component: TicketsAdmin },
   { id: "donations", label: "Dons", component: DonationsAdmin },
   { id: "accounts", label: "Admins", component: AccountsAdmin },
+  { id: "practice", label: "Infos pratiques", component: PracticeInfoAdmin },
   { id: "branding", label: "Identité", component: BrandingAdmin }
 ];
 const active = ref("events");

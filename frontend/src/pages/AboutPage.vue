@@ -1,10 +1,16 @@
 <script setup>
 import { computed } from "vue";
 import { t } from "../composables/i18n.js";
-import { site } from "../composables/content.js";
+import { site, contentLoaded } from "../composables/content.js";
 import PhotoGrid from "../components/PhotoGrid.vue";
 
 const years = new Date().getFullYear() - 2010;
+
+// Lieu et horaires des répétitions (modifiables dans l'admin, onglet « Infos pratiques »).
+const practiceLocation = computed(() => (site.practiceLocation || "").trim());
+const rehearsalSchedule = computed(() => (site.rehearsalSchedule || "").trim());
+const practiceMapUrl = computed(() =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(practiceLocation.value)}`);
 
 const timeline = computed(() => [
   { year: "2010", title: t("Les premières voix", "The first voices"), text: t("Le chœur naît à la paroisse Bienheureuse Anuarite de Goma, porté par quelques enfants et leurs familles.", "The choir is born at the Blessed Anuarite parish in Goma, carried by a few children and their families.") },
@@ -60,6 +66,33 @@ const rhythm = computed(() => [
           <span class="pillar-icon" aria-hidden="true">{{ item.icon }}</span>
           <h3>{{ item.title }}</h3>
           <p>{{ item.text }}</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section practice-info-section">
+      <div class="section-heading" v-reveal>
+        <div>
+          <div class="section-label"><span>✳</span> <span>Informations pratiques</span></div>
+          <h2>Retrouvons-nous <em>en musique.</em></h2>
+        </div>
+        <span class="section-aside">Lieu et horaires de nos répétitions</span>
+      </div>
+      <div class="practice-info-grid" v-reveal:stagger>
+        <article class="practice-info-card">
+          <span class="practice-info-icon" aria-hidden="true">⌖</span>
+          <div class="section-label">Lieu des répétitions</div>
+          <template v-if="practiceLocation">
+            <p class="practice-info-value">{{ practiceLocation }}</p>
+            <a class="practice-map-link" :href="practiceMapUrl" target="_blank" rel="noopener noreferrer">Ouvrir dans Google Maps <span aria-hidden="true">↗</span></a>
+          </template>
+          <p v-else class="empty-state">{{ contentLoaded ? "Le lieu sera bientôt précisé." : "Chargement du lieu…" }}</p>
+        </article>
+        <article class="practice-info-card">
+          <span class="practice-info-icon" aria-hidden="true">◷</span>
+          <div class="section-label">Programme hebdomadaire</div>
+          <p v-if="rehearsalSchedule" class="practice-info-value">{{ rehearsalSchedule }}</p>
+          <p v-else class="empty-state">{{ contentLoaded ? "Les horaires seront bientôt précisés." : "Chargement des horaires…" }}</p>
         </article>
       </div>
     </section>

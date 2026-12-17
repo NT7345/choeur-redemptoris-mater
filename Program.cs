@@ -117,6 +117,8 @@ app.MapGet("/api/content", async (ChoirStore store, IConfiguration configuration
     {
         choirName = "Chœur des petits chanteurs Redemptoris Mater",
         logoUrl = content.LogoUrl,
+        practiceLocation = content.PracticeLocation,
+        rehearsalSchedule = content.RehearsalSchedule,
         whatsapp = Regex.Replace(configuration["CHOIR_WHATSAPP"] ?? "243971023985", @"\D", ""),
         currency = new
         {
@@ -273,6 +275,24 @@ admin.MapPost("/branding", async (BrandingInput input, ChoirStore store) =>
     if (!string.IsNullOrWhiteSpace(input.LogoUrl) && !IsValidImageUrl(input.LogoUrl))
         return Results.BadRequest(new { message = "Téléversez un logo au format PNG, JPG ou WebP." });
     await store.UpdateAsync(content => content.LogoUrl = input.LogoUrl?.Trim() ?? string.Empty);
+    return Results.NoContent();
+});
+
+admin.MapPost("/choir-info", async (ChoirInfoInput input, ChoirStore store) =>
+{
+    var practiceLocation = input.PracticeLocation?.Trim() ?? string.Empty;
+    var rehearsalSchedule = input.RehearsalSchedule?.Trim() ?? string.Empty;
+    if (practiceLocation.Length > 500)
+        return Results.BadRequest(new { message = "Le lieu ne peut pas dépasser 500 caractères." });
+    if (rehearsalSchedule.Length > 2000)
+        return Results.BadRequest(new { message = "Le programme de répétition ne peut pas dépasser 2 000 caractères." });
+
+    await store.UpdateAsync(content =>
+    {
+        content.PracticeLocation = practiceLocation;
+        content.RehearsalSchedule = rehearsalSchedule;
+        return true;
+    });
     return Results.NoContent();
 });
 
