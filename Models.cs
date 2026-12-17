@@ -97,6 +97,8 @@ public sealed class PaymentReservation
     public string Currency { get; set; } = "USD";
     public string Status { get; set; } = "pending";
     public string InvoiceId { get; set; } = string.Empty;
+    // Service qui encaisse ce paiement : "relworx" (réservations plus anciennes) ou "pawapay".
+    public string PaymentProvider { get; set; } = "relworx";
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
     public DateTimeOffset ReviewAfter { get; set; }
     public DateTimeOffset? PaidAt { get; set; }

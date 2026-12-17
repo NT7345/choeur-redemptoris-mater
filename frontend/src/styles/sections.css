@@ -242,3 +242,9 @@
 @media print {
   .pinned-banner, .floating-ticket-cta { display: none !important; }
 }
+
+/* ---------- Réservation : opérateurs Mobile Money ---------- */
+.operator-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.operator-chip { padding: 4px 9px; border: 1px solid #e4d8cf; border-radius: 99px; color: var(--muted); background: white; font-size: 10px; font-weight: 700; transition: color .2s, background .2s, border-color .2s, transform .2s; }
+.operator-chip.is-active { border-color: var(--gold); color: var(--navy-deep); background: #f6e7c4; transform: translateY(-1px); }
+.operator-warning { margin-top: 6px; color: #8a4b12; }

@@ -97,12 +97,33 @@ $env:CHOIR_RELWORX_API_KEY = "VOTRE-CLE-API"
 $env:CHOIR_RELWORX_ACCOUNT_NO = "VOTRE-NUMERO-DE-COMPTE"
 $env:CHOIR_RELWORX_WEBHOOK_KEY = "VOTRE-CLE-DE-SIGNATURE"
 $env:CHOIR_RELWORX_WEBHOOK_URL = "https://votre-domaine/api/payments/relworx/webhook"
+# Ou bien pawaPay (voir « Paiements par pawaPay ») :
+$env:CHOIR_PAWAPAY_API_TOKEN = "VOTRE-JETON-PAWAPAY"
+$env:CHOIR_PAWAPAY_ENVIRONMENT = "sandbox"   # « live » en production
 dotnet run --urls http://localhost:5187
 ```
 
 Le compte initial est créé uniquement si la table SQL `dbo.AdminUsers` et le fichier de comptes importé ne contiennent aucun administrateur. Les événements, actualités, billets, réservations et galeries sont persistés dans SQL Server (`dbo.ChoirState`) ; les comptes sont dans `dbo.AdminUsers`. La ligne de contenu est mise à jour dans une transaction sérialisable pour conserver le comportement atomique du magasin précédent. Sauvegardez régulièrement la base SQL et testez sa restauration. Conservez également `App_Data` pour les clés de protection des sessions et sauvegardez `wwwroot\uploads` pour les images.
 
 ## Paiements et limites
+
+### Paiements par pawaPay (Airtel Money, Orange Money, M-Pesa)
+
+Le site peut encaisser les billets par **pawaPay** (API v2, « deposits »). En RDC, pawaPay prend en charge Airtel Money (`AIRTEL_COD`), Orange Money (`ORANGE_COD`) et M-Pesa (`VODACOM_MPESA_COD`), en USD et en CDF. L’opérateur est déduit du numéro (+243 97/98/99 Airtel, 80/84/85/89 Orange, 81/82/83 Vodacom). Le client confirme le paiement avec son code PIN sur son téléphone.
+
+| Réglage | Rôle |
+|---|---|
+| `CHOIR_PAWAPAY_API_TOKEN` | Jeton API créé dans le tableau de bord pawaPay (secret : jamais dans le dépôt ni dans le chat). |
+| `CHOIR_PAWAPAY_ENVIRONMENT` | `sandbox` (par défaut, `https://api.sandbox.pawapay.io`) ou `live` (`https://api.pawapay.io`). Le jeton doit venir du même environnement. |
+| `CHOIR_PAYMENT_PROVIDER` | Facultatif : `pawapay` ou `relworx`. Sans ce réglage, pawaPay est utilisé dès que son jeton est présent, sinon Relworx. |
+
+Dans le tableau de bord pawaPay, configurez l’URL de rappel des dépôts : `https://votre-domaine/api/payments/pawapay/callback`. Le rappel n’est jamais cru tel quel : le serveur redemande le statut à pawaPay (`GET /v2/deposits/{depositId}`) et n’émet les billets que si le dépôt est `COMPLETED` avec le même montant, la même devise et la même référence que la réservation. Sans rappel (par exemple en local), le paiement aboutit quand même : pendant que le client attend, le serveur interroge pawaPay au plus une fois toutes les 5 secondes. Un paiement confirmé mais incohérent est placé « à vérifier » dans l’administration.
+
+L’identifiant de dépôt est calculé à partir de la réservation : une demande renvoyée deux fois n’est pas facturée deux fois (pawaPay répond `DUPLICATE_IGNORED`). En mode `sandbox`, la fenêtre de réservation indique qu’aucun argent réel n’est débité ; utilisez les [numéros de test pawaPay](https://docs.pawapay.io/v2/docs/test_numbers).
+
+Documentation officielle : [démarrer un dépôt](https://docs.pawapay.io/v2/api-reference/deposits/initiate-deposit), [statut d’un dépôt](https://docs.pawapay.io/v2/api-reference/deposits/check-deposit-status), [rappel](https://docs.pawapay.io/v2/api-reference/deposits/deposit-callback) et [opérateurs par pays](https://docs.pawapay.io/v2/docs/providers).
+
+### Paiements par Relworx
 
 Le paiement utilise l’API **Relworx**. Les paramètres `CHOIR_RELWORX_API_KEY`, `CHOIR_RELWORX_ACCOUNT_NO`, `CHOIR_RELWORX_WEBHOOK_KEY` et `CHOIR_RELWORX_WEBHOOK_URL` sont des secrets et ne doivent jamais être ajoutés au dépôt ni partagés dans le chat. La clé API et le numéro de compte se trouvent dans le portail Relworx ; la clé de signature est celle du webhook du compte marchand.
 

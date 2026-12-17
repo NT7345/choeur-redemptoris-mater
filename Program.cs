@@ -88,6 +88,8 @@ builder.Services.AddSingleton(provider =>
 });
 builder.Services.AddSingleton<SmtpEmailSender>();
 builder.Services.AddHttpClient<RelworxPaymentService>();
+builder.Services.AddHttpClient<PawapayPaymentService>(client => client.Timeout = TimeSpan.FromSeconds(25));
+builder.Services.AddTransient<PaymentGateway>();
 builder.Services.AddHostedService<ReminderService>();
 
 var app = builder.Build();
@@ -108,7 +110,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseRateLimiter();
 
-app.MapGet("/api/content", async (ChoirStore store, IConfiguration configuration, RelworxPaymentService paymentService) =>
+app.MapGet("/api/content", async (ChoirStore store, IConfiguration configuration, PaymentGateway paymentService) =>
 {
     var content = await store.ReadAsync();
     return Results.Ok(new
@@ -126,6 +128,8 @@ app.MapGet("/api/content", async (ChoirStore store, IConfiguration configuration
         },
         developmentMode = app.Environment.IsDevelopment(),
         paymentsEnabled = paymentService.IsConfigured,
+        paymentProvider = paymentService.IsConfigured ? paymentService.Provider : null,
+        paymentSandbox = paymentService.Provider == "pawapay" && paymentService.Pawapay.IsSandbox,
         donationPaymentDetails = new
         {
             mobileMoney = configuration["CHOIR_DONATION_MOBILE_MONEY_DETAILS"]?.Trim() ?? string.Empty,
@@ -361,7 +365,7 @@ app.MapPost("/api/donations", async (DonationInput input, ChoirStore store, ICon
 }).RequireRateLimiting("public-donations").WithMetadata(new RequestSizeLimitAttribute(16_384));
 
 app.MapPost("/api/tickets", async (TicketRequest request, ChoirStore store, SmtpEmailSender emailSender,
-    RelworxPaymentService paymentService, ILogger<Program> logger, CancellationToken cancellationToken) =>
+    PaymentGateway paymentService, ILogger<Program> logger, CancellationToken cancellationToken) =>
 {
     if (string.IsNullOrWhiteSpace(request.Name) || request.Name.Length > 100)
         return Results.BadRequest(new { message = "Indiquez un nom valide (100 caractères maximum)." });
@@ -372,6 +376,9 @@ app.MapPost("/api/tickets", async (TicketRequest request, ChoirStore store, Smtp
     var phoneNumber = NormalizePhoneNumber(request.PhoneNumber);
     if (!string.IsNullOrWhiteSpace(request.PhoneNumber) && phoneNumber is null)
         return Results.BadRequest(new { message = "Indiquez un numéro Mobile Money RDC valide au format +243 suivi de 9 chiffres." });
+    var paymentProvider = paymentService.Provider;
+    if (paymentProvider == "pawapay" && phoneNumber is not null && PawapayPaymentService.ProviderFor(phoneNumber) is null)
+        return Results.BadRequest(new { message = "Ce numéro n'est pas pris en charge. Utilisez un numéro Airtel Money, Orange Money ou M-Pesa." });
 
     var reservationId = Guid.NewGuid().ToString("N");
     var accessToken = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
@@ -392,7 +399,7 @@ app.MapPost("/api/tickets", async (TicketRequest request, ChoirStore store, Smtp
                 Reservation: (PaymentReservation?)null, Tickets: Array.Empty<Ticket>(), Event: (ConcertEvent?)null);
         if (category.Price > 0 && (category.Price * request.Quantity < 1m ||
             category.Price * request.Quantity > 2500m))
-            return (Error: "Le paiement Relworx en USD doit être compris entre 1 et 2 500 USD par demande.", ErrorStatus: 400,
+            return (Error: "Le paiement Mobile Money doit être compris entre 1 et 2 500 USD par demande.", ErrorStatus: 400,
                 Reservation: (PaymentReservation?)null, Tickets: Array.Empty<Ticket>(), Event: (ConcertEvent?)null);
         if (category.Price > 0 && !paymentService.IsConfigured)
             return (Error: paymentService.ConfigurationError, ErrorStatus: 503,
@@ -432,6 +439,7 @@ app.MapPost("/api/tickets", async (TicketRequest request, ChoirStore store, Smtp
             Name = request.Name.Trim(),
             Email = request.Email.Trim(),
             PhoneNumber = phoneNumber!,
+            PaymentProvider = paymentProvider,
             Quantity = request.Quantity,
             Amount = category.Price * request.Quantity,
             Status = "pending",
@@ -450,14 +458,12 @@ app.MapPost("/api/tickets", async (TicketRequest request, ChoirStore store, Smtp
     {
         try
         {
-            var payment = await paymentService.StartMobileMoneyPaymentAsync(
-                result.Reservation.Amount, result.Reservation.PhoneNumber, result.Reservation.Id,
-                result.Reservation.EventTitle, cancellationToken);
+            var paymentReference = await paymentService.StartAsync(result.Reservation, cancellationToken);
             await store.UpdateAsync(content =>
             {
                 var stored = content.PaymentReservations.FirstOrDefault(item => item.Id == reservationId);
                 if (stored is not null && stored.Status == "pending")
-                    stored.InvoiceId = payment.InternalReference;
+                    stored.InvoiceId = paymentReference;
                 return true;
             });
             return Results.Accepted($"/api/payments/{reservationId}", new
@@ -472,21 +478,24 @@ app.MapPost("/api/tickets", async (TicketRequest request, ChoirStore store, Smtp
         }
         catch (Exception exception)
         {
-            logger.LogError(exception, "Échec de création du paiement Relworx pour la réservation {ReservationId}.", reservationId);
+            logger.LogError(exception, "Échec de création du paiement {Provider} pour la réservation {ReservationId}.",
+                paymentService.DisplayName, reservationId);
             await store.UpdateAsync(content =>
             {
                 var stored = content.PaymentReservations.FirstOrDefault(item => item.Id == reservationId);
                 if (stored is not null && stored.Status == "pending")
                 {
                     stored.Status = "failed";
-                    stored.FailureReason = "La demande de paiement n'a pas pu être créée.";
+                    stored.FailureReason = exception is PawapayPaymentException
+                        ? exception.Message
+                        : "La demande de paiement n'a pas pu être créée.";
                 }
                 return true;
             });
-            var message = exception is RelworxPaymentException or InvalidOperationException
+            var message = exception is RelworxPaymentException or PawapayPaymentException or InvalidOperationException
                 ? exception.Message
                 : "Le service de paiement est momentanément indisponible. Réessayez plus tard.";
-            var statusCode = exception is RelworxPaymentException
+            var statusCode = exception is RelworxPaymentException or PawapayPaymentException
                 ? StatusCodes.Status502BadGateway
                 : StatusCodes.Status503ServiceUnavailable;
             return Results.Json(new { message }, statusCode: statusCode);
@@ -505,7 +514,8 @@ app.MapPost("/api/tickets", async (TicketRequest request, ChoirStore store, Smtp
 });
 
 app.MapGet("/api/payments/{id}", async (string id, [FromHeader(Name = "X-Payment-Token")] string? accessToken,
-    HttpContext context, ChoirStore store) =>
+    HttpContext context, ChoirStore store, PaymentGateway paymentService, SmtpEmailSender emailSender,
+    ILogger<Program> logger) =>
 {
     context.Response.Headers.CacheControl = "no-store";
     if (string.IsNullOrWhiteSpace(accessToken))
@@ -514,6 +524,16 @@ app.MapGet("/api/payments/{id}", async (string id, [FromHeader(Name = "X-Payment
     var reservation = content.PaymentReservations.FirstOrDefault(item => item.Id == id);
     if (reservation is null || !FixedTimeHashEquals(reservation.AccessTokenHash, HashPaymentAccessToken(accessToken)))
         return Results.NotFound();
+
+    // Pendant que le client attend, le serveur demande lui-même le statut à pawaPay (au plus une fois toutes les 5 s).
+    // Le paiement aboutit ainsi même si le rappel de pawaPay n'arrive pas.
+    if (reservation.Status == "pending" && reservation.PaymentProvider == "pawapay" &&
+        PawapayRefreshAllowed(reservation.Id))
+    {
+        await RefreshPawapayPaymentAsync(reservation, paymentService.Pawapay, store, emailSender, logger);
+        content = await store.ReadAsync();
+        reservation = content.PaymentReservations.First(item => item.Id == id);
+    }
 
     var tickets = content.Tickets.Where(ticket => ticket.ReservationId == id).ToArray();
     return Results.Ok(new
@@ -556,22 +576,110 @@ app.MapPost("/api/payments/relworx/webhook", async (HttpRequest request, Relworx
     }
 
     var completed = string.Equals(webhook.Status, "success", StringComparison.OrdinalIgnoreCase);
+    var failed = string.Equals(webhook.Status, "failed", StringComparison.OrdinalIgnoreCase);
+    var completion = await SettlePaymentAsync(reservation.Id, webhook.InternalReference,
+        completed ? PaymentSettlement.Paid : failed ? PaymentSettlement.Failed : PaymentSettlement.Unknown,
+        "Le paiement a été refusé ou annulé.", store, emailSender, logger);
+    if (completion.Status == "missing")
+        return Results.NotFound();
+    return Results.Ok(new { received = true });
+}).WithMetadata(new RequestSizeLimitAttribute(32_768));
+
+// Rappel (callback) de pawaPay. Son contenu n'est jamais cru : seul l'identifiant du dépôt sert à retrouver la
+// réservation, puis le statut est redemandé à pawaPay. À configurer dans le tableau de bord pawaPay :
+// https://votre-domaine/api/payments/pawapay/callback
+app.MapPost("/api/payments/pawapay/callback", async (HttpRequest request, PaymentGateway paymentService,
+    ChoirStore store, SmtpEmailSender emailSender, ILogger<Program> logger) =>
+{
+    PawapayCallback? callback;
+    try
+    {
+        callback = await request.ReadFromJsonAsync<PawapayCallback>(request.HttpContext.RequestAborted);
+    }
+    catch (System.Text.Json.JsonException)
+    {
+        return Results.BadRequest();
+    }
+    if (string.IsNullOrWhiteSpace(callback?.DepositId) || callback.DepositId.Length != 36)
+        return Results.BadRequest();
+
+    var reservation = (await store.ReadAsync()).PaymentReservations.FirstOrDefault(item =>
+        item.PaymentProvider == "pawapay" && item.InvoiceId == callback.DepositId);
+    if (reservation is null)
+    {
+        logger.LogWarning("pawaPay callback for unknown deposit {DepositId}.", callback.DepositId);
+        return Results.Ok(new { received = true });
+    }
+    if (reservation.Status == "pending")
+        await RefreshPawapayPaymentAsync(reservation, paymentService.Pawapay, store, emailSender, logger);
+    return Results.Ok(new { received = true });
+}).WithMetadata(new RequestSizeLimitAttribute(32_768));
+
+// Demande le statut à pawaPay et applique le résultat à la réservation.
+async Task RefreshPawapayPaymentAsync(PaymentReservation reservation, PawapayPaymentService pawapay,
+    ChoirStore store, SmtpEmailSender emailSender, ILogger<Program> logger)
+{
+    if (!pawapay.IsConfigured)
+        return;
+    PawapayDepositCheck check;
+    try
+    {
+        check = await pawapay.CheckDepositAsync(reservation, CancellationToken.None);
+    }
+    catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or InvalidOperationException)
+    {
+        logger.LogWarning(exception, "pawaPay status check failed for reservation {ReservationId}.", reservation.Id);
+        return;
+    }
+
+    switch (check.Outcome)
+    {
+        case PawapayOutcome.Completed:
+            await SettlePaymentAsync(reservation.Id, check.DepositId, PaymentSettlement.Paid, null,
+                store, emailSender, logger);
+            break;
+        case PawapayOutcome.Failed:
+            await SettlePaymentAsync(reservation.Id, check.DepositId, PaymentSettlement.Failed,
+                check.FailureReason, store, emailSender, logger);
+            break;
+        case PawapayOutcome.Mismatch:
+            await store.UpdateAsync(content =>
+            {
+                var stored = content.PaymentReservations.FirstOrDefault(item => item.Id == reservation.Id);
+                if (stored is { Status: "pending" })
+                {
+                    stored.Status = "paid_needs_review";
+                    stored.FailureReason = check.FailureReason ?? "Paiement à vérifier dans le tableau de bord pawaPay.";
+                }
+                return true;
+            });
+            break;
+    }
+}
+
+// Applique un paiement confirmé ou refusé à une réservation (commun à Relworx et pawaPay).
+// Un paiement déjà traité n'émet jamais de billets en double.
+async Task<PaymentCompletion> SettlePaymentAsync(string reservationId, string paymentReference,
+    PaymentSettlement settlement, string? failureReason, ChoirStore store, SmtpEmailSender emailSender,
+    ILogger<Program> logger)
+{
+    var completed = settlement == PaymentSettlement.Paid;
     var completion = await store.UpdateAsync(content =>
     {
-        var stored = content.PaymentReservations.FirstOrDefault(item => item.Id == reservation.Id);
+        var stored = content.PaymentReservations.FirstOrDefault(item => item.Id == reservationId);
         if (stored is null)
             return new PaymentCompletion("missing", null, [], null);
-        stored.InvoiceId = webhook.InternalReference;
+        if (!string.IsNullOrWhiteSpace(paymentReference))
+            stored.InvoiceId = paymentReference;
         if (stored.Status == "complete")
             return new PaymentCompletion("complete", stored, content.Tickets.Where(ticket => ticket.ReservationId == stored.Id).ToArray(),
                 content.Events.FirstOrDefault(item => item.Id == stored.EventId), AlreadyProcessed: true);
         if (!completed)
         {
-            if (stored.Status == "pending" &&
-                string.Equals(webhook.Status, "failed", StringComparison.OrdinalIgnoreCase))
+            if (stored.Status == "pending" && settlement == PaymentSettlement.Failed)
             {
                 stored.Status = "failed";
-                stored.FailureReason = "Le paiement a été refusé ou annulé.";
+                stored.FailureReason = failureReason ?? "Le paiement a été refusé ou annulé.";
             }
             return new PaymentCompletion(stored.Status, stored, [], content.Events.FirstOrDefault(item => item.Id == stored.EventId));
         }
@@ -604,15 +712,13 @@ app.MapPost("/api/payments/relworx/webhook", async (HttpRequest request, Relworx
         return new PaymentCompletion(stored.Status, stored, newTickets, fulfilledEvent, AlreadyProcessed: false);
     });
 
-    if (completion.Status == "missing")
-        return Results.NotFound();
     if (completion.Status == "complete" && completion.Tickets.Length > 0 && !completion.AlreadyProcessed)
     {
         await SendTicketConfirmationAsync(completion.Tickets, completion.Event!, emailSender,
         app.Configuration, store, logger, paid: true, cancellationToken: CancellationToken.None);
     }
-    return Results.Ok(new { received = true });
-}).WithMetadata(new RequestSizeLimitAttribute(32_768));
+    return completion;
+}
 
 admin.MapPost("/events", async (EventInput input, ChoirStore store) =>
 {
@@ -831,7 +937,9 @@ admin.MapGet("/payment-reservations", async (ChoirStore store) =>
             reservation.CreatedAt,
             reservation.ReviewAfter,
             reservation.PaidAt,
-            reservation.FailureReason
+            reservation.FailureReason,
+            reservation.PaymentProvider,
+            reservation.InvoiceId
         }));
 });
 
@@ -1202,6 +1310,16 @@ static bool FixedTimeHashEquals(string expectedHash, string actualHash)
     return expected.Length == actual.Length && CryptographicOperations.FixedTimeEquals(expected, actual);
 }
 
+// Limite les vérifications auprès de pawaPay à une toutes les 5 secondes par réservation.
+static bool PawapayRefreshAllowed(string reservationId)
+{
+    var now = DateTimeOffset.UtcNow;
+    var last = PawapayRefreshClock.LastChecks.GetOrAdd(reservationId, DateTimeOffset.MinValue);
+    if (now - last < TimeSpan.FromSeconds(5))
+        return false;
+    return PawapayRefreshClock.LastChecks.TryUpdate(reservationId, now, last);
+}
+
 static bool HoldsSeats(PaymentReservation reservation) =>
     reservation.Status is "pending" or "paid_needs_review";
 
@@ -1211,3 +1329,10 @@ public sealed record PaymentCompletion(
     Ticket[] Tickets,
     ConcertEvent? Event,
     bool AlreadyProcessed = false);
+
+public enum PaymentSettlement { Paid, Failed, Unknown }
+
+static class PawapayRefreshClock
+{
+    public static readonly System.Collections.Concurrent.ConcurrentDictionary<string, DateTimeOffset> LastChecks = new();
+}

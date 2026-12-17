@@ -19,6 +19,18 @@ const selectedCategory = computed(() => categories.value.find(category => catego
 const remainingFor = category => category.remaining ?? category.capacity;
 const isUnavailable = category => remainingFor(category) === 0 || (category.price > 0 && !site.paymentsEnabled);
 const needsPhone = computed(() => Boolean(selectedCategory.value && selectedCategory.value.price > 0));
+// Opérateur reconnu d'après le numéro (mêmes préfixes que le serveur pour pawaPay).
+const phoneOperator = computed(() => {
+  let digits = form.phoneNumber.replace(/\D/g, "");
+  if (digits.startsWith("243")) digits = digits.slice(3);
+  else if (digits.startsWith("0")) digits = digits.slice(1);
+  if (digits.length < 2) return null;
+  const prefix = digits.slice(0, 2);
+  if (["97", "98", "99"].includes(prefix)) return { name: "Airtel Money", key: "airtel" };
+  if (["80", "84", "85", "89"].includes(prefix)) return { name: "Orange Money", key: "orange" };
+  if (["81", "82", "83"].includes(prefix)) return { name: "M-Pesa", key: "mpesa" };
+  return { name: "", key: "unknown" };
+});
 const maxQuantity = computed(() => Math.min(8, selectedCategory.value ? remainingFor(selectedCategory.value) : 8));
 
 watch(() => form.categoryId, () => {
@@ -169,7 +181,13 @@ function print() { window.print(); }
           <label>{{ t("Nom complet", "Full name") }}<input v-model="form.name" autocomplete="name" maxlength="100" required /></label>
           <label>{{ t("Adresse e-mail", "Email address") }}<input v-model="form.email" type="email" autocomplete="email" maxlength="254" required /></label>
           <Transition name="slide-fade">
-            <label v-if="needsPhone">{{ t("Numéro Mobile Money RDC", "DRC Mobile Money number") }}<input v-model="form.phoneNumber" type="tel" autocomplete="tel" placeholder="+243…" required /></label>
+            <label v-if="needsPhone">{{ t("Numéro Mobile Money RDC", "DRC Mobile Money number") }}<input v-model="form.phoneNumber" type="tel" autocomplete="tel" placeholder="+243…" required />
+              <span class="operator-row">
+                <span v-for="operator in ['Airtel Money', 'Orange Money', 'M-Pesa']" :key="operator" class="operator-chip" :class="{ 'is-active': phoneOperator?.name === operator }">{{ operator }}</span>
+              </span>
+              <span v-if="phoneOperator?.key === 'unknown' && site.paymentProvider === 'pawapay'" class="field-help operator-warning">{{ t("Numéro non reconnu : utilisez un numéro Airtel, Orange ou Vodacom.", "Number not recognised: use an Airtel, Orange or Vodacom number.") }}</span>
+              <span v-if="site.paymentSandbox" class="field-help operator-warning">{{ t("Mode test pawaPay : aucun argent réel n’est débité.", "pawaPay test mode: no real money is charged.") }}</span>
+            </label>
           </Transition>
           <label>{{ t("Nombre de billets", "Number of tickets") }}
             <select v-model.number="form.quantity">

@@ -10,6 +10,8 @@ export const site = reactive({
   donationPaymentDetails: {},
   currency: { code: "USD", cdfPerUsd: 2400 },
   paymentsEnabled: false,
+  paymentProvider: null,
+  paymentSandbox: false,
   developmentMode: false,
   logoUrl: ""
 });

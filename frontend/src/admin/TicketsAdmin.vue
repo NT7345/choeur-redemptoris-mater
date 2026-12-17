@@ -10,6 +10,7 @@ const emit = defineEmits(["changed"]);
 
 const tickets = ref([]);
 const reservations = ref([]);
+const providerName = reservation => (reservation.paymentProvider === "pawapay" ? "pawaPay" : "Relworx");
 const loaded = ref(false);
 const error = ref("");
 const busy = ref("");
@@ -59,12 +60,12 @@ async function act(reservation, action, question) {
         <div class="admin-list">
           <div v-for="reservation in reservations" :key="reservation.id" class="ticket-admin-row">
             <span>{{ reservation.name }} · {{ reservation.eventTitle }}
-              <small>{{ reservation.email }} · {{ reservation.phoneNumber }} · {{ reservation.categoryName }} · {{ reservation.quantity }} billet(s) · {{ priceLabel(reservation.amount) }} ·
+              <small>{{ reservation.email }} · {{ reservation.phoneNumber }} · {{ reservation.categoryName }} · {{ reservation.quantity }} billet(s) · {{ priceLabel(reservation.amount) }} · {{ providerName(reservation) }} ·
                 {{ reservation.status === "paid_needs_review" ? (reservation.failureReason || "Paiement à vérifier manuellement.") : `En attente depuis ${formatDate(reservation.createdAt)}` }}</small></span>
             <button v-if="reservation.status === 'paid_needs_review'" class="admin-secondary" type="button" :disabled="busy === reservation.id"
-              @click="act(reservation, 'issue', 'Avez-vous vérifié dans le tableau de bord Relworx que le paiement est effectivement encaissé ? Les billets seront émis immédiatement.')">Confirmer et émettre</button>
+              @click="act(reservation, 'issue', `Avez-vous vérifié dans le tableau de bord ${providerName(reservation)} que le paiement est effectivement encaissé ? Les billets seront émis immédiatement.`)">Confirmer et émettre</button>
             <button v-else class="admin-secondary" type="button" :disabled="!canRelease(reservation) || busy === reservation.id"
-              @click="act(reservation, 'release', 'Avez-vous vérifié le statut de la transaction auprès de Relworx avant de libérer ces places ?')">{{ canRelease(reservation) ? "Libérer les places" : `Attendre ${minutesLeft(reservation)} min` }}</button>
+              @click="act(reservation, 'release', `Avez-vous vérifié le statut de la transaction auprès de ${providerName(reservation)} avant de libérer ces places ?`)">{{ canRelease(reservation) ? "Libérer les places" : `Attendre ${minutesLeft(reservation)} min` }}</button>
           </div>
         </div>
       </template>
