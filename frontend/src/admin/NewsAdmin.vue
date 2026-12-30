@@ -71,7 +71,7 @@ async function remove(item) {
 
 <template>
   <div ref="top">
-    <p class="dialog-intro">Publiez une actualité avec jusqu’à 10 photos JPG, PNG ou WebP (5 Mo maximum par photo).</p>
+    <p class="dialog-intro">Publiez une actualité avec jusqu’à 10 photos JPG, PNG ou WebP (12 Mo maximum par photo).</p>
     <form :key="formKey" class="admin-form" @submit.prevent="submit">
       <label class="full">Titre<input v-model="form.title" maxlength="120" required /></label>
       <label class="full">Texte<textarea v-model="form.body" maxlength="1500" required></textarea></label>

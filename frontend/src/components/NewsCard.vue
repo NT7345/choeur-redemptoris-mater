@@ -18,7 +18,6 @@ const image = computed(() => newsImages(props.item)[0]);
     </span>
     <span class="news-date">{{ t("Publié le", "Published on") }} {{ formatDate(item.publishedAt) }}</span>
     <h3>{{ item.title }}</h3>
-    <p>{{ item.body }}</p>
     <span class="news-arrow">{{ t("Lire l’article", "Read article") }} <i aria-hidden="true">{{ index === 0 ? "✳" : "↗" }}</i></span>
   </RouterLink>
 </template>

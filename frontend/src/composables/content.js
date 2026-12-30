@@ -12,6 +12,7 @@ export const site = reactive({
   paymentsEnabled: false,
   practiceLocation: "",
   rehearsalSchedule: "",
+  socialLinks: {},
   paymentProvider: null,
   paymentSandbox: false,
   developmentMode: false,

@@ -52,7 +52,8 @@ export function safeImageUrl(value) {
 }
 
 export function safeAudioUrl(value) {
-  return typeof value === "string" && /^\/uploads\/[a-fA-F0-9]{32}\.mp3$/i.test(value);
+  return typeof value === "string" &&
+    /^\/uploads\/[a-fA-F0-9]{32}\.(mp3|aac|ogg|oga|opus|m4a|wav|wave|flac|aiff|aif|aifc)$/i.test(value);
 }
 
 export function countdownParts(target, at) {

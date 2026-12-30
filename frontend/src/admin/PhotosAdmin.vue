@@ -53,7 +53,7 @@ async function remove(photo) {
   <div>
     <p class="dialog-intro">Ajoutez des photos du chœur. Elles apparaîtront dans l’arche animée de l’accueil, dans la galerie d’accueil et dans la page « À propos ».</p>
     <form :key="formKey" class="admin-form" @submit.prevent="submit">
-      <label class="full">Photos du chœur · JPG, PNG ou WebP, 5 Mo maximum par photo<input type="file" accept="image/png,image/jpeg,image/webp" multiple required @change="onFiles" /></label>
+      <label class="full">Photos du chœur · JPG, PNG ou WebP, 12 Mo maximum par photo<input type="file" accept="image/png,image/jpeg,image/webp" multiple required @change="onFiles" /></label>
       <div class="image-preview news-image-preview full">
         <template v-if="previews.length"><img v-for="preview in previews" :key="preview.url" :src="preview.url" :alt="`Aperçu de ${preview.name}`" /></template>
         <span v-else>Aucune photo sélectionnée.</span>

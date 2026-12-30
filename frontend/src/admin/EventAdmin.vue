@@ -141,9 +141,9 @@ async function remove(event) {
       <label>Nom du lieu<input v-model="form.venue" maxlength="200" required /></label>
       <LocationPicker v-model:address="form.address" v-model:latitude="form.latitude" v-model:longitude="form.longitude" v-model:venue="form.venue" class="full" />
       <label class="full">Description<textarea v-model="form.description" maxlength="1000" required></textarea></label>
-      <label class="full">Affiche du concert · JPG, PNG ou WebP, 5 Mo maximum<input type="file" accept="image/png,image/jpeg,image/webp" @change="onImage" /></label>
+      <label class="full">Affiche du concert · JPG, PNG ou WebP, 12 Mo maximum<input type="file" accept="image/png,image/jpeg,image/webp" @change="onImage" /></label>
       <div class="image-preview full"><img v-if="imagePreview" :src="imagePreview" alt="Aperçu de l’affiche" /><span v-else>Aucune affiche sélectionnée.</span></div>
-      <label class="full">Musique de l’événement · MP3, 15 Mo maximum<input type="file" accept="audio/mpeg,.mp3" @change="onAudio" /></label>
+      <label class="full">Musique de l’événement · MP3, AAC, OGG/Opus, M4A, WAV, FLAC ou AIFF ; 15 Mo maximum<input type="file" accept="audio/*,.mp3,.aac,.ogg,.oga,.opus,.m4a,.wav,.wave,.flac,.aiff,.aif,.aifc" @change="onAudio" /></label>
       <div class="full">
         <template v-if="safeAudioUrl(form.audioUrl)"><audio controls :src="form.audioUrl"></audio><span class="field-help">La musique se lancera à l’ouverture de la page détaillée, si le navigateur l’autorise.</span></template>
         <span v-else class="field-help">Facultatif. L’autoplay dépend des règles du navigateur du visiteur.</span>

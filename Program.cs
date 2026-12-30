@@ -119,6 +119,7 @@ app.MapGet("/api/content", async (ChoirStore store, IConfiguration configuration
         logoUrl = content.LogoUrl,
         practiceLocation = content.PracticeLocation,
         rehearsalSchedule = content.RehearsalSchedule,
+        socialLinks = content.SocialLinks,
         whatsapp = Regex.Replace(configuration["CHOIR_WHATSAPP"] ?? "243971023985", @"\D", ""),
         currency = new
         {
@@ -247,8 +248,8 @@ admin.MapPost("/images", async (HttpRequest request, IWebHostEnvironment environ
 {
     var form = await request.ReadFormAsync();
     var image = form.Files.GetFile("image");
-    if (image is null || image.Length is <= 0 or > 5_000_000)
-        return Results.BadRequest(new { message = "Choisissez une image de moins de 5 Mo." });
+    if (image is null || image.Length is <= 0 or > 12_000_000)
+        return Results.BadRequest(new { message = "Choisissez une image de 12 Mo maximum." });
 
     var header = new byte[12];
     await using var input = image.OpenReadStream();
@@ -268,7 +269,7 @@ admin.MapPost("/images", async (HttpRequest request, IWebHostEnvironment environ
     }
 
     return Results.Ok(new { imageUrl = $"/uploads/{fileName}", contentType });
-}).WithMetadata(new RequestSizeLimitAttribute(5_500_000));
+}).WithMetadata(new RequestSizeLimitAttribute(12_500_000));
 
 admin.MapPost("/branding", async (BrandingInput input, ChoirStore store) =>
 {
@@ -282,15 +283,30 @@ admin.MapPost("/choir-info", async (ChoirInfoInput input, ChoirStore store) =>
 {
     var practiceLocation = input.PracticeLocation?.Trim() ?? string.Empty;
     var rehearsalSchedule = input.RehearsalSchedule?.Trim() ?? string.Empty;
+    var socialLinks = input.SocialLinks;
     if (practiceLocation.Length > 500)
         return Results.BadRequest(new { message = "Le lieu ne peut pas dépasser 500 caractères." });
     if (rehearsalSchedule.Length > 2000)
         return Results.BadRequest(new { message = "Le programme de répétition ne peut pas dépasser 2 000 caractères." });
+    if (socialLinks is not null &&
+        new[] { socialLinks.Facebook, socialLinks.Instagram, socialLinks.YouTube, socialLinks.TikTok }
+            .Any(url => !string.IsNullOrWhiteSpace(url) && (url.Length > 500 || !IsValidWebUrl(url))))
+        return Results.BadRequest(new { message = "Chaque lien de réseau social doit être une adresse HTTP ou HTTPS valide (500 caractères maximum)." });
 
     await store.UpdateAsync(content =>
     {
         content.PracticeLocation = practiceLocation;
         content.RehearsalSchedule = rehearsalSchedule;
+        if (socialLinks is not null)
+        {
+            content.SocialLinks = new ChoirSocialLinks
+            {
+                Facebook = socialLinks.Facebook?.Trim() ?? string.Empty,
+                Instagram = socialLinks.Instagram?.Trim() ?? string.Empty,
+                YouTube = socialLinks.YouTube?.Trim() ?? string.Empty,
+                TikTok = socialLinks.TikTok?.Trim() ?? string.Empty
+            };
+        }
         return true;
     });
     return Results.NoContent();
@@ -750,7 +766,7 @@ admin.MapPost("/events", async (EventInput input, ChoirStore store) =>
     if (string.IsNullOrWhiteSpace(input.Address) || input.Address.Length > 300)
         return Results.BadRequest(new { message = "Indiquez une adresse de lieu valide (300 caractères maximum)." });
     if (!IsValidImageUrl(input.ImageUrl))
-        return Results.BadRequest(new { message = "Ajoutez une affiche JPG, PNG ou WebP valide (5 Mo maximum)." });
+        return Results.BadRequest(new { message = "Ajoutez une affiche JPG, PNG ou WebP valide (12 Mo maximum)." });
     if (!IsValidWebUrl(input.GalleryUrl))
         return Results.BadRequest(new { message = "Le lien de la galerie doit être une adresse HTTP ou HTTPS valide." });
     if (!AreOptionalCoordinatesValid(input.Latitude, input.Longitude))
@@ -769,7 +785,7 @@ admin.MapPost("/events", async (EventInput input, ChoirStore store) =>
     if (input.Categories.Sum(category => category.Capacity) is < 1 or > 10000)
         return Results.BadRequest(new { message = "La capacité totale des catégories doit être comprise entre 1 et 10 000 places." });
     if (!IsValidAudioUrl(input.AudioUrl))
-        return Results.BadRequest(new { message = "Le fichier audio doit être un MP3 téléversé sur le site." });
+        return Results.BadRequest(new { message = "Le fichier audio doit être téléversé sur le site dans un format pris en charge." });
     if (input.Categories.Where(category => !string.IsNullOrWhiteSpace(category.Id))
             .Select(category => category.Id).Distinct(StringComparer.Ordinal).Count() !=
         input.Categories.Count(category => !string.IsNullOrWhiteSpace(category.Id)))
@@ -829,20 +845,18 @@ admin.MapPost("/events", async (EventInput input, ChoirStore store) =>
         var form = await request.ReadFormAsync();
         var audio = form.Files.GetFile("audio");
         if (audio is null || audio.Length is <= 0 or > 15_000_000)
-            return Results.BadRequest(new { message = "Choisissez un fichier MP3 de moins de 15 Mo." });
-        if (!string.Equals(Path.GetExtension(audio.FileName), ".mp3", StringComparison.OrdinalIgnoreCase))
-            return Results.BadRequest(new { message = "Seuls les fichiers MP3 sont acceptés." });
+            return Results.BadRequest(new { message = "Choisissez un fichier audio valide de 15 Mo maximum." });
 
         await using var input = audio.OpenReadStream();
-        var header = new byte[3];
+        var header = new byte[12];
         var read = await input.ReadAsync(header);
-        if (read < 3 || !(header.AsSpan().StartsWith("ID3"u8) ||
-            header[0] == 0xff && (header[1] & 0xe0) == 0xe0))
-            return Results.BadRequest(new { message = "Le fichier ne semble pas être un MP3 valide." });
+        var extension = DetectAudioExtension(header.AsSpan(0, read), audio.FileName);
+        if (extension is null)
+            return Results.BadRequest(new { message = "Formats audio acceptés : MP3, AAC, OGG/Opus, M4A, WAV, FLAC et AIFF. Les archives ZIP/RAR ne sont pas acceptées." });
 
         var uploadDirectory = Path.Combine(environment.WebRootPath, "uploads");
         Directory.CreateDirectory(uploadDirectory);
-        var fileName = $"{Guid.NewGuid():N}.mp3";
+        var fileName = $"{Guid.NewGuid():N}{extension}";
         await using (var output = new FileStream(Path.Combine(uploadDirectory, fileName), FileMode.CreateNew, FileAccess.Write, FileShare.None))
         {
             await output.WriteAsync(header.AsMemory(0, read));
@@ -1151,7 +1165,7 @@ static bool IsValidImageUrl(string? value) =>
 
 static bool IsValidAudioUrl(string? value) =>
     string.IsNullOrWhiteSpace(value) || value.Length <= 300 &&
-    Regex.IsMatch(value, "^/uploads/[a-fA-F0-9]{32}\\.mp3$", RegexOptions.IgnoreCase);
+    Regex.IsMatch(value, "^/uploads/[a-fA-F0-9]{32}\\.(mp3|aac|ogg|oga|opus|m4a|wav|wave|flac|aiff|aif|aifc)$", RegexOptions.IgnoreCase);
 
 static bool IsValidWebUrl(string? value) =>
     string.IsNullOrWhiteSpace(value) ||
@@ -1177,6 +1191,28 @@ static (string? Extension, string ContentType) DetectImage(ReadOnlySpan<byte> he
         header[8..12].SequenceEqual("WEBP"u8))
         return (".webp", "image/webp");
     return (null, string.Empty);
+}
+
+static string? DetectAudioExtension(ReadOnlySpan<byte> header, string fileName)
+{
+    var extension = Path.GetExtension(fileName).ToLowerInvariant();
+    return extension switch
+    {
+        ".mp3" when header.StartsWith("ID3"u8) ||
+                    header.Length >= 2 && header[0] == 0xff && (header[1] & 0xe0) == 0xe0 => ".mp3",
+        ".aac" when header.Length >= 2 && header[0] == 0xff && (header[1] & 0xf6) == 0xf0 => ".aac",
+        ".ogg" or ".oga" or ".opus" when header.StartsWith("OggS"u8) => extension,
+        ".m4a" when header.Length >= 8 && header[4..8].SequenceEqual("ftyp"u8) => ".m4a",
+        ".wav" or ".wave" when header.Length >= 12 &&
+                               header[..4].SequenceEqual("RIFF"u8) &&
+                               header[8..12].SequenceEqual("WAVE"u8) => extension,
+        ".flac" when header.StartsWith("fLaC"u8) => ".flac",
+        ".aiff" or ".aif" or ".aifc" when header.Length >= 12 &&
+                                           header[..4].SequenceEqual("FORM"u8) &&
+                                           (header[8..12].SequenceEqual("AIFF"u8) ||
+                                            header[8..12].SequenceEqual("AIFC"u8)) => extension,
+        _ => null
+    };
 }
 
 static string CreateQrData(string code)

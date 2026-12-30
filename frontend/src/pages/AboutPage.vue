@@ -2,7 +2,8 @@
 import { computed } from "vue";
 import { t } from "../composables/i18n.js";
 import { site, contentLoaded } from "../composables/content.js";
-import PhotoGrid from "../components/PhotoGrid.vue";
+import { safeUrl } from "../composables/format.js";
+import PhotoSlideshow from "../components/PhotoSlideshow.vue";
 
 const years = new Date().getFullYear() - 2010;
 
@@ -11,6 +12,12 @@ const practiceLocation = computed(() => (site.practiceLocation || "").trim());
 const rehearsalSchedule = computed(() => (site.rehearsalSchedule || "").trim());
 const practiceMapUrl = computed(() =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(practiceLocation.value)}`);
+const socialLinks = computed(() => [
+  { name: "Facebook", mark: "f", url: site.socialLinks?.facebook },
+  { name: "Instagram", mark: "ig", url: site.socialLinks?.instagram },
+  { name: "YouTube", mark: "▶", url: site.socialLinks?.youtube },
+  { name: "TikTok", mark: "♪", url: site.socialLinks?.tiktok }
+].filter(item => item.url && safeUrl(item.url)));
 
 const timeline = computed(() => [
   { year: "2010", title: t("Les premières voix", "The first voices"), text: t("Le chœur naît à la paroisse Bienheureuse Anuarite de Goma, porté par quelques enfants et leurs familles.", "The choir is born at the Blessed Anuarite parish in Goma, carried by a few children and their families.") },
@@ -97,13 +104,46 @@ const rhythm = computed(() => [
       </div>
     </section>
 
+    <section class="section social-section">
+      <div class="section-heading" v-reveal>
+        <div>
+          <div class="section-label"><span>04</span> <span>{{ t("Restons en contact", "Stay in touch") }}</span></div>
+          <h2>{{ t("Retrouvez-nous", "Find us") }} <em>{{ t("en ligne.", "online.") }}</em></h2>
+        </div>
+        <span class="section-aside">{{ t("Suivez la vie du chœur sur nos réseaux sociaux", "Follow choir life on our social media") }}</span>
+      </div>
+      <div v-if="socialLinks.length" class="social-links-grid" v-reveal:stagger>
+        <a
+          v-for="item in socialLinks"
+          :key="item.name"
+          class="social-link-card"
+          :href="item.url"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="social-link-mark" aria-hidden="true">{{ item.mark }}</span>
+          <span>{{ item.name }}</span>
+          <span class="social-link-arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <p v-else class="empty-state">{{ t("Nos liens de réseaux sociaux seront bientôt disponibles.", "Our social media links will be available soon.") }}</p>
+    </section>
+
     <section class="section about-photos">
       <div class="section-heading" v-reveal>
         <div><div class="section-label"><span>✳</span> <span>{{ t("La vie de notre chœur", "Life in our choir") }}</span></div>
           <h2>{{ t("Des visages, des voix,", "Faces, voices,") }}<br /><em>{{ t("des souvenirs.", "memories.") }}</em></h2></div>
         <span class="section-aside">{{ t("Quelques instants de vie et de musique", "A few moments from our life and music") }}</span>
       </div>
-      <PhotoGrid :photos="site.choirPhotos || []" grid-class="about-photo-grid" />
+      <PhotoSlideshow
+        v-if="site.choirPhotos?.length"
+        :photos="site.choirPhotos"
+        :caption="t('Chœur Redemptoris Mater', 'Redemptoris Mater Choir')"
+      />
+      <p v-else class="choir-photo-empty">
+        <span class="empty-notes" aria-hidden="true">♪ ♫ ♪</span>
+        {{ t("Les photos du chœur seront bientôt ajoutées.", "Choir photos will be added soon.") }}
+      </p>
     </section>
   </div>
 </template>

@@ -9,6 +9,15 @@ public sealed class ChoirContent
     public string LogoUrl { get; set; } = string.Empty;
     public string PracticeLocation { get; set; } = "Goma, Paroisse Bienheureuse Anuarite, Lycée Sainte Ursule";
     public string RehearsalSchedule { get; set; } = "Mercredi 15H-17H\nSamedi 15H-17H30";
+    public ChoirSocialLinks? SocialLinks { get; set; }
+}
+
+public sealed class ChoirSocialLinks
+{
+    public string Facebook { get; set; } = "https://www.facebook.com/";
+    public string Instagram { get; set; } = "https://www.instagram.com/";
+    public string YouTube { get; set; } = "https://www.youtube.com/";
+    public string TikTok { get; set; } = "https://www.tiktok.com/";
 }
 
 public sealed class NewsItem
@@ -157,7 +166,10 @@ public sealed record EventInput(
 public sealed record LoginInput(string Email, string Password);
 public sealed record CreateAdminInput(string Name, string Email, string Password);
 public sealed record BrandingInput(string? LogoUrl);
-public sealed record ChoirInfoInput(string? PracticeLocation, string? RehearsalSchedule);
+public sealed record ChoirInfoInput(
+    string? PracticeLocation,
+    string? RehearsalSchedule,
+    ChoirSocialLinks? SocialLinks);
 public sealed record CurrencyInput(string Code, string Symbol, decimal CdfPerUsd);
 
 public sealed class AdminUser

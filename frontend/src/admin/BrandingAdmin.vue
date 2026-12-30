@@ -39,7 +39,7 @@ async function removeLogo() {
 
 <template>
   <div>
-    <p class="dialog-intro">Remplacez le monogramme provisoire par le logo officiel du chœur. Un fichier image PNG, JPG ou WebP de moins de 5 Mo est accepté.</p>
+    <p class="dialog-intro">Remplacez le monogramme provisoire par le logo officiel du chœur. Un fichier image PNG, JPG ou WebP de 12 Mo maximum est accepté.</p>
     <form :key="formKey" class="admin-form" @submit.prevent="submit">
       <label class="full">Logo du chœur<input type="file" accept="image/png,image/jpeg,image/webp" @change="onFile" /></label>
       <div class="image-preview full">

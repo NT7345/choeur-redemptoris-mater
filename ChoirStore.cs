@@ -127,6 +127,11 @@ public sealed class ChoirStore
         content.Donations ??= [];
         content.PracticeLocation ??= string.Empty;
         content.RehearsalSchedule ??= string.Empty;
+        content.SocialLinks ??= new ChoirSocialLinks();
+        content.SocialLinks.Facebook ??= string.Empty;
+        content.SocialLinks.Instagram ??= string.Empty;
+        content.SocialLinks.YouTube ??= string.Empty;
+        content.SocialLinks.TikTok ??= string.Empty;
         foreach (var news in content.News)
         {
             news.ImageUrls ??= [];
