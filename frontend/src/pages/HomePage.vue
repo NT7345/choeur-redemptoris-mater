@@ -5,13 +5,14 @@ import { site, nextEvent, contentLoaded, whatsappUrl } from "../composables/cont
 import { formatDate, formatTime, safeImageUrl } from "../composables/format.js";
 import HeroArt from "../components/HeroArt.vue";
 import WordMarquee from "../components/WordMarquee.vue";
-import PhotoGrid from "../components/PhotoGrid.vue";
+import PhotoSlideshow from "../components/PhotoSlideshow.vue";
 import NewsCard from "../components/NewsCard.vue";
 import EventStatus from "../components/EventStatus.vue";
 import AnimatedNumber from "../components/AnimatedNumber.vue";
 
 const FOUNDED = 2010;
 const years = new Date().getFullYear() - FOUNDED;
+const choirPhotos = computed(() => (site.choirPhotos || []).slice(0, 4));
 
 const marqueeWords = computed(() => t(
   ["Louange", "Harmonie", "Foi", "Partage", "Joie", "Prière", "Famille", "Espérance"],
@@ -60,7 +61,12 @@ const latestNews = computed(() => site.news.slice(0, 3));
           <h2>{{ t("Bienvenue dans notre", "Welcome to our") }} <em>{{ t("univers.", "world.") }}</em></h2></div>
         <RouterLink class="section-aside section-aside-link" to="/a-propos">{{ t("Découvrir le chœur", "Meet the choir") }} →</RouterLink>
       </div>
-      <PhotoGrid :photos="site.choirPhotos || []" :limit="4" grid-class="home-photo-grid" />
+      <PhotoSlideshow
+        v-if="choirPhotos.length"
+        :photos="choirPhotos"
+        :caption="t('Chœur Redemptoris Mater', 'Redemptoris Mater Choir')"
+      />
+      <p v-else class="choir-photo-empty">{{ t("Les photos du chœur seront bientôt ajoutées.", "Choir photos will be added soon.") }}</p>
     </section>
 
     <section class="section pillars-section">

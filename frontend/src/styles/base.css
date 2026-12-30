@@ -123,13 +123,26 @@ h1 em, h2 em { color: #bd8f3c; font-weight: 500; }
 .news-detail-page { min-height: 65vh; }
 .news-back { display: inline-block; margin-bottom: 30px; }
 .news-detail-article { max-width: 900px; margin: 0 auto; }
-.news-detail-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 38px; }
-.news-detail-image { display: block; width: 100%; height: 290px; object-fit: cover; background: #eee8e2; }
-.news-detail-image:only-child { grid-column: 1 / -1; height: auto; max-height: 520px; }
+.news-detail-featured-image { display: block; width: 100%; max-height: 520px; margin: 0 0 34px; border-radius: 4px; background: #f1eae5; object-fit: contain; }
 .news-detail-copy { max-width: 760px; margin: 0 auto; }
 .news-detail-copy h1 { margin: 17px 0 8px; color: #421724; font-size: clamp(36px, 5vw, 58px); line-height: 1.1; }
 .news-detail-date { margin: 0 0 28px; color: #9c7d43; font-size: 12px; font-weight: 700; }
 .news-detail-body { color: var(--muted); font-size: 15px; line-height: 2; white-space: pre-line; }
+.news-detail-copy .news-detail-body { margin-top: 28px; }
+.news-photo-slideshow { width: 100%; margin: 38px auto 0; }
+.news-photo-stage { position: relative; height: clamp(280px, 52vw, 620px); max-height: 72vh; min-height: 240px; overflow: hidden; border: 1px solid #eee5e2; border-radius: 4px; background: #f1eae5; box-shadow: 0 12px 34px rgba(65, 22, 38, .08); }
+.news-photo-slide-image { display: block; width: 100%; height: 100%; object-fit: cover; }
+.news-photo-tap-zone { position: absolute; top: 0; bottom: 0; z-index: 1; width: 50%; padding: 0; border: 0; background: transparent; touch-action: manipulation; }
+.news-photo-tap-zone.previous { left: 0; }
+.news-photo-tap-zone.next { right: 0; }
+.news-photo-tap-zone:focus-visible { outline: 2px solid rgba(255, 223, 230, .9); outline-offset: -5px; }
+.news-photo-controls { position: absolute; right: 18px; bottom: 18px; left: 18px; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 44px; color: white; pointer-events: none; }
+.news-photo-caption { grid-column: 1; grid-row: 1; margin: 0; color: white; font-size: clamp(10px, 1.4vw, 14px); font-weight: 700; letter-spacing: .06em; text-align: left; text-shadow: 0 2px 12px rgba(20, 8, 15, .95); }
+.news-photo-dots { display: flex; grid-column: 2; grid-row: 1; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.news-photo-dot { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%; background: rgba(238, 132, 153, .62); cursor: pointer; pointer-events: auto; transition: background .2s ease, transform .2s ease; }
+.news-photo-dot.active { background: rgba(255, 213, 223, .96); box-shadow: 0 0 8px rgba(248, 147, 168, .65); transform: scale(1.2); }
+.news-photo-toggle { display: inline-flex; grid-column: 3; grid-row: 1; width: 42px; height: 42px; align-items: center; justify-content: center; justify-self: end; padding: 0; border: 1px solid rgba(255, 255, 255, .72); border-radius: 50%; color: white; background: rgba(30, 18, 26, .4); box-shadow: 0 2px 14px rgba(20, 8, 15, .4); font-size: 17px; cursor: pointer; pointer-events: auto; text-shadow: 0 1px 5px rgba(20, 8, 15, .8); }
+.news-photo-toggle:focus-visible, .news-photo-dot:focus-visible { outline: 2px solid #b08a48; outline-offset: 3px; }
 .concert-section { padding: 83px 10% 94px; background: var(--navy); color: #f8f6ef; }
 .concert-heading { display: flex; align-items: end; justify-content: space-between; margin-bottom: 35px; }
 .section-label-light { color: #b7c0c6; }
@@ -291,8 +304,12 @@ h1 em, h2 em { color: #bd8f3c; font-weight: 500; }
   .news-grid { grid-template-columns: 1fr; }
   .choir-photo-grid, .about-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .choir-photo-card img, .about-photo-grid .choir-photo-card img { height: 170px; }
-  .news-detail-gallery { grid-template-columns: 1fr; }
-  .news-detail-image, .news-detail-image:only-child { height: auto; max-height: 420px; }
+  .news-detail-featured-image { max-height: 420px; margin-bottom: 24px; }
+  .news-photo-stage { height: clamp(153px, 48vw, 320px); max-height: none; min-height: 0; }
+  .news-photo-controls { right: 10px; bottom: 10px; left: 10px; min-height: 42px; gap: 6px; }
+  .news-photo-toggle { width: 38px; height: 38px; }
+  .news-photo-caption { max-width: 100%; font-size: 9px; letter-spacing: .02em; }
+  .news-photo-dots { gap: 5px; }
   .news-card { min-height: 205px; }
   .concert-section { padding: 68px 7%; }
   .concert-heading { display: block; }

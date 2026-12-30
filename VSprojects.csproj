@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- Les sources Vue ne font pas partie du projet .NET : seule leur compilation (wwwroot) est servie. -->
-    <DefaultItemExcludes>$(DefaultItemExcludes);frontend/**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);frontend/**;Redmater site/**</DefaultItemExcludes>
     <FrontendDir>$(MSBuildProjectDirectory)/frontend</FrontendDir>
   </PropertyGroup>
 
