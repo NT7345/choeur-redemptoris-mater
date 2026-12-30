@@ -4,6 +4,9 @@
     <TargetFramework>net11.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Les sources Vue ne font pas partie du projet .NET : seule leur compilation (wwwroot) est servie. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);frontend/**</DefaultItemExcludes>
+    <FrontendDir>$(MSBuildProjectDirectory)/frontend</FrontendDir>
   </PropertyGroup>
 
   <ItemGroup>
@@ -11,5 +14,27 @@
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
     <PackageReference Include="QRCoder" Version="1.8.1" />
   </ItemGroup>
+
+  <ItemGroup>
+    <FrontendSource Include="frontend/src/**/*;frontend/index.html;frontend/package.json;frontend/vite.config.js" />
+  </ItemGroup>
+
+  <!--
+    Compile l'interface Vue (frontend/) vers wwwroot/ avant chaque « dotnet build » ou « dotnet run »,
+    seulement si les sources ont changé. Nécessite Node.js. Pour l'ignorer : dotnet build -p:SkipFrontendBuild=true
+  -->
+  <Target Name="BuildFrontend" BeforeTargets="Build" Inputs="@(FrontendSource)" Outputs="wwwroot/index.html" Condition="'$(SkipFrontendBuild)' != 'true'">
+    <Exec Command="npm install" WorkingDirectory="$(FrontendDir)" Condition="!Exists('$(FrontendDir)/node_modules')" />
+    <Exec Command="npm run build" WorkingDirectory="$(FrontendDir)" />
+  </Target>
+
+  <!-- Inclut les fichiers générés par Vite dans la publication. -->
+  <Target Name="PublishFrontend" AfterTargets="ComputeFilesToPublish">
+    <ItemGroup>
+      <FrontendBuildOutput Include="wwwroot/index.html;wwwroot/assets/**" />
+      <ResolvedFileToPublish Remove="@(FrontendBuildOutput->'%(FullPath)')" />
+      <ResolvedFileToPublish Include="@(FrontendBuildOutput->'%(FullPath)')" RelativePath="%(Identity)" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 
 </Project>

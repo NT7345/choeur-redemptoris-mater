@@ -2,11 +2,11 @@
 
 Site en français avec des pages distinctes (accueil, à propos, actualités, événements, souvenirs et contact), un espace d'administration connecté, les affiches et images, les catégories de billets avec couleurs et quotas, les QR codes nominatifs et le contrôle des entrées. Le stockage principal du contenu et des comptes administrateur utilise SQL Server Express.
 
-Le site public et l’espace d’administration sont en français. Les visiteurs peuvent utiliser la traduction intégrée à leur navigateur ; les textes saisis par les administrateurs (actualités, descriptions d’événements, catégories et adresses) ne sont pas traduits par l’application.
+Le site public propose un sélecteur français/anglais dans la navigation. Le choix de langue est mémorisé sur l’appareil du visiteur. Les textes saisis par les administrateurs (actualités, descriptions d’événements, catégories et adresses) restent dans leur langue d’origine : ils ne sont pas traduits automatiquement. L’espace d’administration reste en français.
 
 ## Lancer le site en local
 
-Prérequis : le SDK .NET 11 et le service SQL Server Express (`SQLEXPRESS`) en cours d’exécution.
+Prérequis : le SDK .NET 11, **Node.js 20 ou plus récent** (pour l’interface Vue) et le service SQL Server Express (`SQLEXPRESS`) en cours d’exécution.
 
 La chaîne locale par défaut dans `appsettings.json` cible `.\SQLEXPRESS`, avec authentification Windows et la base `ChoirRedemptorisMater`. Créez cette base une fois avec SQL Server Management Studio ou `sqlcmd` si elle n’existe pas, puis lancez le site. Au premier démarrage, l’application crée ses tables et importe automatiquement `App_Data\content.json` et `App_Data\admins.json` si les tables correspondantes sont vides ; les fichiers JSON d’origine ne sont pas supprimés.
 
@@ -18,6 +18,22 @@ dotnet run --urls http://localhost:5187
 ```
 
 Ouvrez ensuite [http://localhost:5187](http://localhost:5187). Gardez le terminal ouvert pendant l'utilisation ; arrêtez le serveur avec `Ctrl+C`.
+
+## Interface Vue 3 (dossier `frontend/`)
+
+L’interface publique et l’administration sont écrites en **Vue 3 + Vite** dans `frontend/`. Le backend C# est inchangé : Vite compile l’interface dans `wwwroot/` (`index.html` et `assets/`), qu’ASP.NET sert comme avant. Ces fichiers générés ne sont pas versionnés.
+
+- `dotnet run` ou `dotnet build` compile l’interface automatiquement si ses sources ont changé (et lance `npm install` la première fois). Pour l’ignorer : `dotnet build -p:SkipFrontendBuild=true`.
+- Pour travailler sur l’interface avec rechargement instantané, lancez le site ASP.NET puis, dans un second terminal :
+
+```powershell
+cd frontend
+npm run dev
+```
+
+et ouvrez [http://localhost:5173](http://localhost:5173) : Vite relaie `/api`, `/uploads` et `/images` vers `http://localhost:5187`.
+
+Organisation : `src/pages/` (pages publiques), `src/admin/` (onglets de l’administration), `src/components/` (éléments réutilisables), `src/composables/` (données, langue, formats), `src/styles/` (`base.css` reprend l’ancienne feuille de style, `motion.css` les animations, `sections.css` les nouvelles sections). Les animations respectent le réglage « réduire les animations » du visiteur.
 
 ### Connexion initiale locale
 
@@ -82,12 +98,33 @@ $env:CHOIR_RELWORX_API_KEY = "VOTRE-CLE-API"
 $env:CHOIR_RELWORX_ACCOUNT_NO = "VOTRE-NUMERO-DE-COMPTE"
 $env:CHOIR_RELWORX_WEBHOOK_KEY = "VOTRE-CLE-DE-SIGNATURE"
 $env:CHOIR_RELWORX_WEBHOOK_URL = "https://votre-domaine/api/payments/relworx/webhook"
+# Ou bien pawaPay (voir « Paiements par pawaPay ») :
+$env:CHOIR_PAWAPAY_API_TOKEN = "VOTRE-JETON-PAWAPAY"
+$env:CHOIR_PAWAPAY_ENVIRONMENT = "sandbox"   # « live » en production
 dotnet run --urls http://localhost:5187
 ```
 
 Le compte initial est créé uniquement si la table SQL `dbo.AdminUsers` et le fichier de comptes importé ne contiennent aucun administrateur. Les événements, actualités, billets, réservations et galeries sont persistés dans SQL Server (`dbo.ChoirState`) ; les comptes sont dans `dbo.AdminUsers`. La ligne de contenu est mise à jour dans une transaction sérialisable pour conserver le comportement atomique du magasin précédent. Sauvegardez régulièrement la base SQL et testez sa restauration. Conservez également `App_Data` pour les clés de protection des sessions et sauvegardez `wwwroot\uploads` pour les images.
 
 ## Paiements et limites
+
+### Paiements par pawaPay (Airtel Money, Orange Money, M-Pesa)
+
+Le site peut encaisser les billets par **pawaPay** (API v2, « deposits »). En RDC, pawaPay prend en charge Airtel Money (`AIRTEL_COD`), Orange Money (`ORANGE_COD`) et M-Pesa (`VODACOM_MPESA_COD`), en USD et en CDF. L’opérateur est déduit du numéro (+243 97/98/99 Airtel, 80/84/85/89 Orange, 81/82/83 Vodacom). Le client confirme le paiement avec son code PIN sur son téléphone.
+
+| Réglage | Rôle |
+|---|---|
+| `CHOIR_PAWAPAY_API_TOKEN` | Jeton API créé dans le tableau de bord pawaPay (secret : jamais dans le dépôt ni dans le chat). |
+| `CHOIR_PAWAPAY_ENVIRONMENT` | `sandbox` (par défaut, `https://api.sandbox.pawapay.io`) ou `live` (`https://api.pawapay.io`). Le jeton doit venir du même environnement. |
+| `CHOIR_PAYMENT_PROVIDER` | Facultatif : `pawapay` ou `relworx`. Sans ce réglage, pawaPay est utilisé dès que son jeton est présent, sinon Relworx. |
+
+Dans le tableau de bord pawaPay, configurez l’URL de rappel des dépôts : `https://votre-domaine/api/payments/pawapay/callback`. Le rappel n’est jamais cru tel quel : le serveur redemande le statut à pawaPay (`GET /v2/deposits/{depositId}`) et n’émet les billets que si le dépôt est `COMPLETED` avec le même montant, la même devise et la même référence que la réservation. Sans rappel (par exemple en local), le paiement aboutit quand même : pendant que le client attend, le serveur interroge pawaPay au plus une fois toutes les 5 secondes. Un paiement confirmé mais incohérent est placé « à vérifier » dans l’administration.
+
+L’identifiant de dépôt est calculé à partir de la réservation : une demande renvoyée deux fois n’est pas facturée deux fois (pawaPay répond `DUPLICATE_IGNORED`). En mode `sandbox`, la fenêtre de réservation indique qu’aucun argent réel n’est débité ; utilisez les [numéros de test pawaPay](https://docs.pawapay.io/v2/docs/test_numbers).
+
+Documentation officielle : [démarrer un dépôt](https://docs.pawapay.io/v2/api-reference/deposits/initiate-deposit), [statut d’un dépôt](https://docs.pawapay.io/v2/api-reference/deposits/check-deposit-status), [rappel](https://docs.pawapay.io/v2/api-reference/deposits/deposit-callback) et [opérateurs par pays](https://docs.pawapay.io/v2/docs/providers).
+
+### Paiements par Relworx
 
 Le paiement utilise l’API **Relworx**. Les paramètres `CHOIR_RELWORX_API_KEY`, `CHOIR_RELWORX_ACCOUNT_NO`, `CHOIR_RELWORX_WEBHOOK_KEY` et `CHOIR_RELWORX_WEBHOOK_URL` sont des secrets et ne doivent jamais être ajoutés au dépôt ni partagés dans le chat. La clé API et le numéro de compte se trouvent dans le portail Relworx ; la clé de signature est celle du webhook du compte marchand.
 
